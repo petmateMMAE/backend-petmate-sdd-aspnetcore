@@ -5,8 +5,8 @@
 ## Convenciones
 
 - Estructura plana `specs/pm-NNN-slug/` con `spec.md` y `task.md`; `plan.md` y `checklists/gates.md` se crean en la fase de plan, tras la aprobación del Spec.
-- Numeración de Specs `pm-001`…`pm-168`: global, secuencial e inmutable. Un Spec retirado pasa a `Reemplazado`.
-- Tasks globales `T001`…`T186`: `T001`–`T041` históricas (identificador, alcance y estado intactos), `T042`–`T054` retrospectivas, `T055`–`T186` nuevas.
+- Numeración de Specs `pm-001`…`pm-177`: global, secuencial e inmutable. Un Spec retirado pasa a `Reemplazado`.
+- Tasks globales `T001`…`T195`: `T001`–`T041` históricas (identificador, alcance y estado intactos), `T042`–`T054` retrospectivas, `T055`–`T195` nuevas.
 - Cada Task tiene un único Spec principal; criterios citados como `pm-NNN#CA-NN`.
 - Estado de Spec al migrar: `En revisión` si tiene Tasks históricas cerradas, verificadas o implementadas, o retrospectivas (texto nuevo pendiente de aprobación humana); `Propuesto` en los demás casos. Ninguna Task cambia de estado por la migración.
 - Plataforma cloud: Microsoft Azure con Azure for Students (Constitución §8). Los Specs cloud documentan servicios candidatos como hipótesis; ninguno se asume gratuito hasta completar pm-062.
@@ -183,6 +183,15 @@
 | [pm-166-openapi-contract-artifact](pm-166-openapi-contract-artifact/spec.md) | Aprobado | L6 | pm-061, pm-008 | T184 | Cada ejecución de CI genera el documento OpenAPI y lo publica como artefacto para el equipo móvil |
 | [pm-167-integration-environment-flow](pm-167-integration-environment-flow/spec.md) | Aprobado | L6 | pm-055, pm-059 | T185 | Existe un documento que fija cómo el equipo móvil consume el backend durante el desarrollo |
 | [pm-168-business-get-own](pm-168-business-get-own/spec.md) | Cerrado | L10 | pm-107, pm-109 | T186 | `GET /api/v1/businesses/get` devuelve al afiliado los datos completos de su propio negocio |
+| [pm-169-ai-provider-feasibility](pm-169-ai-provider-feasibility/spec.md) | En progreso | L1 | pm-062 | T187 | Seleccionar con evidencia un proveedor de modelo de lenguaje que opere a $0 MXN y trate los datos conforme a la Constitución §11.1. |
+| [pm-170-ai-consent](pm-170-ai-consent/spec.md) | En progreso | L12 | pm-029, pm-162 | T188 | El Usuario decide si los datos de sus mascotas pueden enviarse al proveedor de IA. |
+| [pm-171-ai-provider-adapter](pm-171-ai-provider-adapter/spec.md) | En progreso | L6 | pm-010, pm-068, pm-169 | T189 | Application dispone de un puerto para pedir respuestas a un modelo, implementado en Infrastructure para el proveedor elegido. |
+| [pm-172-ai-pet-context](pm-172-ai-pet-context/spec.md) | En progreso | L14 | pm-042, pm-097, pm-099, pm-101, pm-102, pm-132 | T190 | Reunir, a partir de `petId`, la información registrada de una mascota propia en un contexto acotado para el modelo. |
+| [pm-173-ai-assistant-ask](pm-173-ai-assistant-ask/spec.md) | En progreso | L15 | pm-170, pm-171, pm-172 | T191 | `POST /api/v1/assistant/ask` responde preguntas sobre una mascota propia usando su información registrada. |
+| [pm-174-ai-guardrails](pm-174-ai-guardrails/spec.md) | En progreso | L16 | pm-173 | T192 | Las respuestas del asistente se limitan a los datos de la mascota y no sustituyen al veterinario. |
+| [pm-175-ai-usage-limits](pm-175-ai-usage-limits/spec.md) | En progreso | L16 | pm-036, pm-173 | T193 | Acotar el uso del asistente por usuario y en total para no exceder la cuota a $0. |
+| [pm-176-ai-privacy-observability](pm-176-ai-privacy-observability/spec.md) | En progreso | L16 | pm-051, pm-054, pm-173 | T194 | Observar el asistente sin exponer su contenido. |
+| [pm-177-ai-evaluation-set](pm-177-ai-evaluation-set/spec.md) | En progreso | L17 | pm-174 | T195 | Medir el comportamiento del asistente con un conjunto de preguntas de referencia antes de publicarlo. |
 
 ## Orden de ejecución por niveles
 
@@ -191,25 +200,25 @@ Un Spec solo puede iniciarse cuando sus dependencias están completas. Dentro de
 | Nivel | Specs |
 |---:|---|
 | L0 | pm-001, pm-062 |
-| L1 | pm-002, pm-003, pm-004, pm-022, pm-063 |
+| L1 | pm-002, pm-003, pm-004, pm-022, pm-063, pm-169 |
 | L2 | pm-005, pm-012, pm-013, pm-015, pm-018, pm-019, pm-020, pm-023, pm-026, pm-027, pm-064, pm-065 |
 | L3 | pm-006, pm-007, pm-009, pm-014, pm-017, pm-021, pm-024, pm-025, pm-028, pm-050, pm-066, pm-088, pm-153 |
 | L4 | pm-008, pm-010, pm-016, pm-033, pm-047, pm-048, pm-049, pm-051, pm-055, pm-056, pm-067, pm-072 |
 | L5 | pm-011, pm-037, pm-039, pm-054, pm-057, pm-058, pm-059, pm-060, pm-061, pm-068, pm-086 |
-| L6 | pm-029, pm-030, pm-038, pm-040, pm-041, pm-042, pm-043, pm-044, pm-052, pm-069, pm-070, pm-071, pm-074, pm-079, pm-105, pm-151, pm-157, pm-161, pm-166, pm-167 |
+| L6 | pm-029, pm-030, pm-038, pm-040, pm-041, pm-042, pm-043, pm-044, pm-052, pm-069, pm-070, pm-071, pm-074, pm-079, pm-105, pm-151, pm-157, pm-161, pm-166, pm-167, pm-171 |
 | L7 | pm-031, pm-045, pm-075, pm-085, pm-091, pm-092, pm-093, pm-106, pm-111, pm-152 |
 | L8 | pm-032, pm-036, pm-076, pm-078, pm-080, pm-087, pm-094, pm-096 |
 | L9 | pm-034, pm-073, pm-081, pm-089, pm-095, pm-097, pm-099, pm-101, pm-102, pm-107, pm-164 |
 | L10 | pm-035, pm-077, pm-082, pm-090, pm-098, pm-100, pm-103, pm-104, pm-108, pm-109, pm-110, pm-112, pm-116, pm-122, pm-125, pm-154, pm-165, pm-168 |
 | L11 | pm-046, pm-083, pm-113, pm-114, pm-115, pm-117, pm-118, pm-119, pm-120, pm-123, pm-126, pm-129, pm-155, pm-156, pm-162 |
-| L12 | pm-053, pm-084, pm-121, pm-124, pm-128, pm-130, pm-131, pm-135, pm-136, pm-163 |
+| L12 | pm-053, pm-084, pm-121, pm-124, pm-128, pm-130, pm-131, pm-135, pm-136, pm-163, pm-170 |
 | L13 | pm-132, pm-133, pm-138 |
-| L14 | pm-127, pm-134, pm-137, pm-139, pm-140, pm-141, pm-142, pm-143, pm-160 |
-| L15 | pm-144, pm-147, pm-148, pm-158 |
-| L16 | pm-145, pm-146, pm-150, pm-159 |
-| L17 | pm-149 |
+| L14 | pm-127, pm-134, pm-137, pm-139, pm-140, pm-141, pm-142, pm-143, pm-160, pm-172 |
+| L15 | pm-144, pm-147, pm-148, pm-158, pm-173 |
+| L16 | pm-145, pm-146, pm-150, pm-159, pm-174, pm-175, pm-176 |
+| L17 | pm-149, pm-177 |
 
-## Tasks T001–T186
+## Tasks T001–T195
 
 | Task | Tipo | Spec principal | Estado | Título |
 |---|---|---|---|---|
@@ -399,6 +408,15 @@ Un Spec solo puede iniciarse cuando sus dependencias están completas. Dentro de
 | T184 | Nueva | [pm-166](pm-166-openapi-contract-artifact/spec.md) | Cerrado y aprobado (2026-11-18, aprobación humana en el chat, sin revisión independiente; avisos aceptados, ver Memoria.md) | Publicar el contrato OpenAPI como artefacto de CI |
 | T185 | Nueva | [pm-167](pm-167-integration-environment-flow/spec.md) | Cerrado y aprobado (2026-11-18, aprobación humana en el chat, sin revisión independiente; avisos aceptados, ver Memoria.md) | Documentar el flujo del entorno de integración con la app |
 | T186 | Nueva | [pm-168](pm-168-business-get-own/spec.md) | Cerrado y aprobado (2026-11-18, aprobación humana en el chat, sin revisión independiente; ver Memoria.md) | Consultar el negocio propio |
+| T187 | Nueva | [pm-169](pm-169-ai-provider-feasibility/spec.md) | En progreso (2026-11-29; Spec aprobado e inicio autorizado en el chat) | Elegir el proveedor de IA |
+| T188 | Nueva | [pm-170](pm-170-ai-consent/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente) | Consentimiento para el asistente |
+| T189 | Nueva | [pm-171](pm-171-ai-provider-adapter/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente; falta confirmar con el proveedor de pm-169) | Conectar con el modelo |
+| T190 | Nueva | [pm-172](pm-172-ai-pet-context/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente) | Armar el contexto de la mascota |
+| T191 | Nueva | [pm-173](pm-173-ai-assistant-ask/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente) | Preguntar al asistente |
+| T192 | Nueva | [pm-174](pm-174-ai-guardrails/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente; CA-01 a CA-04 sin medir con modelo real) | Proteger las respuestas |
+| T193 | Nueva | [pm-175](pm-175-ai-usage-limits/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente) | Limitar el uso |
+| T194 | Nueva | [pm-176](pm-176-ai-privacy-observability/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente) | Registros y caché del asistente |
+| T195 | Nueva | [pm-177](pm-177-ai-evaluation-set/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | Evaluar las respuestas |
 
 ## Primer hito
 
@@ -469,3 +487,8 @@ Los cuatro endpoints de autenticación y los siete endpoints funcionales (11 en 
 - **2026-11-18 — Nuevo Spec `pm-168` y Task `T186`** (consulta del negocio propio, `GET /api/v1/businesses/get`): cubre el hueco de RF-30/31 detectado al revisar el alcance (la sesión solo informa el tipo y `BusinessResponse` solo lo devuelven `create` y `update`). Estado «Propuesto»; pendiente de aprobación humana, plan y gates.
 - **2026-11-18 — T067 (pm-055):** cierre aprobado por el usuario (sin revisión independiente) tras crear el ruleset de ramas protegidas en GitHub; pm-055 pasa a `Cerrado`. El agente no verificó la configuración en GitHub.
 - **2026-11-18 — Registro retrospectivo de pm-065 a pm-078, pm-082, pm-083 y pm-084 (T077 a T090, T094 a T096):** la infraestructura Terraform, los workflows de infra y CD, ACR, Redis, Atlas y las alertas ya existían sin registro SDD. Se crean `plan.md` y `checklists/gates.md` de cada Spec con evidencia por criterio (solo revisión estática) y las razones para no aprobar; los Specs aprobados pasan a `En progreso` y pm-070, pm-071 y pm-082 siguen `Propuesto` (sin aprobación humana). Ninguno se cierra.
+- **2026-11-29 — Enmienda de la Constitución v1.4.0 y Specs del asistente de IA:** el usuario aprueba en el chat incorporar el asistente de IA. Se crean `pm-169` a `pm-177` (`T187` a `T195`) en estado «Propuesto», sin plan ni implementación. El gate `check-sdd` amplía su rango a `T195`.
+- **2026-11-29 — Aprobación de `pm-169` a `pm-177`:** el usuario aprueba los Specs y autoriza empezar. `pm-169` pasa a «En progreso».
+- **2026-11-30 — Inicio de `pm-170` y `pm-172`:** por excepción del usuario se implementan sin proveedor, con dependencias implementadas pero no todas cerradas formalmente. Quedan «En progreso».
+- **2026-11-30 — Enmienda de la Constitución v1.4.1:** admite revisión humana solo por abuso; se ajusta `pm-169#CA-02`.
+- **2026-11-30 — Implementación de `pm-171` y `pm-173` a `pm-177`:** por excepción del usuario se avanza sin terminar `pm-169`. Quedan «En progreso»; la función está apagada.

@@ -50,7 +50,7 @@ public sealed class CachePolicyTests
             Assert.Contains(term, policy, StringComparison.OrdinalIgnoreCase);
         }
 
-        foreach (var route in new[] { "/auth/register", "/auth/login", "/auth/refresh", "/auth/logout", "/users/me", "/pets/get-all", "/pets/get-by-id", "/health/", "mediator-probe" })
+        foreach (var route in new[] { "/auth/register", "/auth/login", "/auth/refresh", "/auth/logout", "/users/me", "/pets/get-all", "/pets/get-by-id", "/health/", "mediator-probe", "/assistant/ask", "/assistant-consent/" })
         {
             Assert.Contains(route, policy, StringComparison.Ordinal);
         }

@@ -373,6 +373,7 @@ public class AuthFlowFactory : IsolatedApiFactory
         AccountDeletions = new InMemoryAccountDeletionTokenRepository();
         Reminders = new InMemoryReminderRepository();
         NotificationSettings = new InMemoryNotificationSettingsRepository();
+        AssistantConsents = new InMemoryAssistantConsentRepository();
         BusinessServices = new InMemoryBusinessServiceRepository();
         Email = new FakeEmailSender();
         Throttle = new InMemoryAuthAttemptThrottle(Clock);
@@ -456,6 +457,13 @@ public class AuthFlowFactory : IsolatedApiFactory
 
     public InMemoryNotificationSettingsRepository NotificationSettings { get; }
 
+    public InMemoryAssistantConsentRepository AssistantConsents { get; }
+
+    /// <summary>Se puede cambiar antes de crear el primer cliente.</summary>
+    public PetMate.Application.Assistant.AssistantSettings AssistantSettings { get; set; } = new(true, 100);
+
+    public FakeAssistantModel AssistantModel { get; } = new();
+
     public InMemoryConversationRepository Conversations { get; }
 
     public InMemoryMessageRepository Messages { get; }
@@ -494,6 +502,12 @@ public class AuthFlowFactory : IsolatedApiFactory
             services.AddSingleton<PetMate.Application.Access.IConsultationRepository>(Consultations);
             services.RemoveAll<PetMate.Application.Notifications.INotificationSettingsRepository>();
             services.AddSingleton<PetMate.Application.Notifications.INotificationSettingsRepository>(NotificationSettings);
+            services.RemoveAll<PetMate.Application.Assistant.IAssistantConsentRepository>();
+            services.AddSingleton<PetMate.Application.Assistant.IAssistantConsentRepository>(AssistantConsents);
+            services.RemoveAll<PetMate.Application.Assistant.AssistantSettings>();
+            services.AddSingleton(AssistantSettings);
+            services.RemoveAll<PetMate.Application.Assistant.IAssistantModel>();
+            services.AddSingleton<PetMate.Application.Assistant.IAssistantModel>(AssistantModel);
             services.RemoveAll<PetMate.Application.Reminders.IReminderRepository>();
             services.AddSingleton<PetMate.Application.Reminders.IReminderRepository>(Reminders);
             services.RemoveAll<PetMate.Application.Accounts.IAccountDeletionTokenRepository>();

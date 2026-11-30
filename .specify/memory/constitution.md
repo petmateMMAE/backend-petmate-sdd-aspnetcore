@@ -1,9 +1,9 @@
 ---
-version: 1.3.0
+version: 1.4.1
 status: ratified
 ratified: 2026-11-03
-amended: 2026-11-09
-previous_version: 1.2.0 (historial de Git; 1.0.1 en specs/_historico/constitution-v1.0.1.md)
+amended: 2026-11-30
+previous_version: 1.4.0 (historial de Git; 1.0.1 en specs/_historico/constitution-v1.0.1.md)
 methodology: Spec-Driven Development (SDD)
 project: PetMate Backend
 source_of_truth: .specify/memory/constitution.md
@@ -299,9 +299,19 @@ No se introduce ninguna dependencia pagada, servicio SaaS de pago, plan comercia
 
 Los módulos incluyen cuenta y sesión, mascotas y QR, carnet de salud, mapa y afiliación de negocios, panel del afiliado, escaneo y atención, seguimiento y chat, avisos push y página legal. Estos módulos no se consideran implementados por aparecer en las fuentes; requieren specs propias, pequeñas y atómicas.
 
-**Fuera de alcance** (decisión del usuario, 2026-11-09): cobro, IVA y ticket de la atención; verificación de correo o de celular; SMS; inteligencia artificial y aprendizaje automático; inventario, punto de venta, suscripciones y pagos, empleados, citas y familia compartida.
+**Fuera de alcance** (decisión del usuario, 2026-11-09): cobro, IVA y ticket de la atención; verificación de correo o de celular; SMS; inteligencia artificial y aprendizaje automático distintos del asistente del §11.1; inventario, punto de venta, suscripciones y pagos, empleados, citas y familia compartida.
 
 La primera entrega prioriza el flujo de autenticación y los siete endpoints funcionales (perfil y mascotas) más los cuatro de autenticación (11 en total) definidos en `specs/README.md` y `docs/api/endpoints.md`. El hito se considera alcanzado únicamente al cerrar la tarea global `T041` (Spec principal `pm-046`) con todos los gates y aprobaciones completados.
+
+### 11.1 Asistente de IA
+
+*(Enmienda 1.4.0)* Se admite un asistente conversacional que responde al Usuario sobre **sus propias mascotas** con la información registrada. Cada funcionalidad requiere sus Specs.
+
+1. **Propiedad.** El backend arma el contexto solo con datos de una mascota del Usuario autenticado. El modelo no consulta la base de datos ni escribe en ella.
+2. **Consentimiento y minimización.** Sin consentimiento vigente del Usuario no se envía ningún dato. Solo se envía lo necesario para responder, sin datos personales del dueño ni credenciales.
+3. **Proveedor.** Primero se evalúa Azure con Azure for Students. Solo si no es viable se admite una API de inferencia externa, como excepción al §8.1 limitada a esa llamada. En ambos casos aplica el costo $0 (§2.9) y se descarta todo proveedor o plan que entrene con los datos o permita su revisión por personas. *(Enmienda 1.4.1)* Se admite únicamente la revisión humana limitada a investigar posibles abusos; el consentimiento debe informarla.
+4. **Privacidad.** Preguntas, respuestas y contexto no se registran en logs ni se cachean.
+5. **Límites.** El asistente no diagnostica ni prescribe, y su uso se limita por usuario y en total.
 
 ## 12. Gobernanza SDD y precedencia documental
 
@@ -355,6 +365,22 @@ No duplicar tablas completas de endpoints, políticas, costos o reglas en varios
 11. **Documentos históricos.** Los artefactos de la estructura anterior se conservan en `specs/_historico/` con su contenido original y verificables mediante `specs/_historico/MANIFIESTO-SHA256.txt`.
 
 ## 13. Historial de cambios
+
+### 2026-11-30 — Versión 1.4.1 (revisión por abuso)
+
+**Aprobada por el usuario en el chat el 2026-11-30** (§14).
+
+- **Motivo:** la regla de 1.4.0 descartaba Azure, que puede revisar con personas muestras marcadas por posible abuso.
+- **§11.1.3 enmendado:** se admite solo esa revisión, informada en el consentimiento. El entrenamiento con los datos sigue prohibido.
+- **Impacto:** `pm-169#CA-02`, notas de `pm-170` y ADR-011.
+
+### 2026-11-29 — Versión 1.4.0 (asistente de IA)
+
+Propuesta en la sesión y **aprobada por el usuario en el chat el 2026-11-29** (§14), incluida la admisión de un proveedor externo si Azure no alcanza.
+
+- **Motivo:** el usuario requiere un asistente que responda sobre la información registrada de su mascota.
+- **§11 enmendado:** la exclusión de IA/ML ya no abarca el asistente; **§11.1 nuevo** con sus reglas.
+- **Impacto:** `docs/product-scope.md`, `specs/README.md`, `specs/traceability.md`, `scripts/check-sdd.ps1` (rango de Tasks) y Specs `pm-169` a `pm-177` (`T187` a `T195`).
 
 ### 2026-11-09 — Versión 1.3.0 (alcance y modelo de cuenta)
 

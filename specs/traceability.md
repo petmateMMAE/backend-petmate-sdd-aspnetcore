@@ -52,7 +52,7 @@
 | CON-§8.15 | pm-066, pm-067, pm-083 |
 | CON-§9 | pm-003, pm-018, pm-019, pm-020, pm-021, pm-054, pm-055, pm-057, pm-058 |
 | CON-§10 | pm-021, pm-035, pm-053, pm-055, pm-056, pm-060 |
-| CON-§11 | pm-037, pm-038, pm-039, pm-040, pm-041, pm-042, pm-043, pm-044, pm-045, pm-046, pm-085, pm-086, pm-087, pm-088, pm-089, pm-090, pm-091, pm-092, pm-093, pm-094, pm-095, pm-096, pm-097, pm-098, pm-099, pm-100, pm-101, pm-102, pm-103, pm-104 |
+| CON-§11 | pm-037, pm-038, pm-039, pm-040, pm-041, pm-042, pm-043, pm-044, pm-045, pm-046, pm-085, pm-086, pm-087, pm-088, pm-089, pm-090, pm-091, pm-092, pm-093, pm-094, pm-095, pm-096, pm-097, pm-098, pm-099, pm-100, pm-101, pm-102, pm-103, pm-104, pm-169, pm-170, pm-171, pm-172, pm-173, pm-174, pm-175, pm-176, pm-177 |
 | CON-§12.3 | pm-060 |
 
 ## 3. Distinciones históricas explícitas
@@ -633,6 +633,42 @@
 | pm-168#CA-03 | T186 | Nueva | Cerrado y aprobado (2026-11-18, aprobación humana en el chat, sin revisión independiente; ver Memoria.md) | Contrato 436/436 y `checklists/gates.md` |
 | pm-168#CA-04 | T186 | Nueva | Cerrado y aprobado (2026-11-18, aprobación humana en el chat, sin revisión independiente; ver Memoria.md) | Contrato 436/436 y `checklists/gates.md` |
 | pm-168#CA-05 | T186 | Nueva | Cerrado y aprobado (2026-11-18, aprobación humana en el chat, sin revisión independiente; ver Memoria.md) | Contrato 436/436 y `checklists/gates.md` |
+| pm-169#CA-01 | T187 | Nueva | En progreso (2026-11-29; Spec aprobado e inicio autorizado en el chat) | Pendiente |
+| pm-169#CA-02 | T187 | Nueva | En progreso (2026-11-29; Spec aprobado e inicio autorizado en el chat) | Pendiente |
+| pm-169#CA-03 | T187 | Nueva | En progreso (2026-11-29; Spec aprobado e inicio autorizado en el chat) | Pendiente |
+| pm-169#CA-04 | T187 | Nueva | En progreso (2026-11-29; Spec aprobado e inicio autorizado en el chat) | Pendiente |
+| pm-170#CA-01 | T188 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | Consent_can_be_accepted_and_withdrawn_per_account |
+| pm-170#CA-02 | T188 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | Get_returns_not_accepted_when_nothing_was_saved |
+| pm-170#CA-03 | T188 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantEndpointsTests.Without_consent_returns_403_and_nothing_reaches_the_model` |
+| pm-170#CA-04 | T188 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | AccountDeletionEndpointsTests y AccountDeletionCoverageTests |
+| pm-171#CA-01 | T189 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; falta confirmar con el proveedor de pm-169) | Compilación y `AssistantModelTests` |
+| pm-171#CA-02 | T189 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; falta confirmar con el proveedor de pm-169) | `AssistantModelTests` |
+| pm-171#CA-03 | T189 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; falta confirmar con el proveedor de pm-169) | `AssistantModelTests`, `AssistantEndpointsTests` |
+| pm-171#CA-04 | T189 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; falta confirmar con el proveedor de pm-169) | `AssistantModelTests`, `AssistantEndpointsTests` |
+| pm-172#CA-01 | T190 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | A_foreign_or_unknown_pet_has_no_context |
+| pm-172#CA-02 | T190 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | The_context_has_the_whole_record_of_that_pet_only |
+| pm-172#CA-03 | T190 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | The_context_has_the_whole_record_of_that_pet_only |
+| pm-172#CA-04 | T190 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | A_long_record_is_cut_keeping_active_allergies_and_the_newest_entries |
+| pm-173#CA-01 | T191 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantEndpointsTests` |
+| pm-173#CA-02 | T191 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantEndpointsTests` |
+| pm-173#CA-03 | T191 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantEndpointsTests` |
+| pm-173#CA-04 | T191 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `Every_business_route_documents_the_wrapper_for_success_and_unauthorized` |
+| pm-173#CA-05 | T191 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | Revisión estática: no hay repositorio ni colección |
+| pm-174#CA-01 | T192 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-01 a CA-04 sin medir con modelo real) | Pendiente |
+| pm-174#CA-02 | T192 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-01 a CA-04 sin medir con modelo real) | Pendiente |
+| pm-174#CA-03 | T192 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-01 a CA-04 sin medir con modelo real) | Pendiente |
+| pm-174#CA-04 | T192 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-01 a CA-04 sin medir con modelo real) | Pendiente |
+| pm-174#CA-05 | T192 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-01 a CA-04 sin medir con modelo real) | `AssistantPromptAndQuotaTests`, `AssistantEndpointsTests` |
+| pm-175#CA-01 | T193 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantEndpointsTests`, `AssistantPromptAndQuotaTests` |
+| pm-175#CA-02 | T193 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantEndpointsTests` |
+| pm-175#CA-03 | T193 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | Revisión estática: `RedisAuthAttemptThrottle`; sin ejecutar contra Redis en esta sesión |
+| pm-175#CA-04 | T193 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantEndpointsTests` |
+| pm-176#CA-01 | T194 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantModelTests` (adaptador) y revisión estática |
+| pm-176#CA-02 | T194 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `AssistantModelTests` |
+| pm-176#CA-03 | T194 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente) | `CachePolicyTests`, `AssistantEndpointsTests` |
+| pm-177#CA-01 | T195 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | `AssistantPromptAndQuotaTests` |
+| pm-177#CA-02 | T195 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | `AssistantPromptAndQuotaTests` |
+| pm-177#CA-03 | T195 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | Pendiente |
 
 ## 5. Requisitos de las fuentes de producto → Specs
 
@@ -681,5 +717,6 @@
 | RNF-10, RNF-11 | Rendimiento del mapa y del escaneo | pm-116, pm-121, pm-125 |
 | RNF-12 | Fotos de hasta 1 MB | pm-080, pm-111, pm-146 |
 | Integración | Contrato OpenAPI y entorno compartido | pm-166, pm-167 |
+| Decisión 2026-11-29 | Asistente de IA sobre la mascota propia | pm-169 a pm-177 |
 
-Sin Spec por decisión del usuario: cobro, IVA y ticket; verificación de correo o celular; SMS; IA/ML; inventario, punto de venta, suscripciones, empleados, citas y familia. RF-01, RF-06, RF-07, RF-24, RF-29, RF-38 y RF-40 y los RNF móviles son de la app o de la página legal, no del backend.
+Sin Spec por decisión del usuario: cobro, IVA y ticket; verificación de correo o celular; SMS; IA/ML distinta del asistente (pm-169 a pm-177); inventario, punto de venta, suscripciones, empleados, citas y familia. RF-01, RF-06, RF-07, RF-24, RF-29, RF-38 y RF-40 y los RNF móviles son de la app o de la página legal, no del backend.

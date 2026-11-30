@@ -1326,6 +1326,45 @@ public sealed class InMemoryNotificationSettingsRepository : PetMate.Application
     }
 }
 
+/// <summary>Consentimiento del asistente en memoria (pm-170).</summary>
+public sealed class InMemoryAssistantConsentRepository : PetMate.Application.Assistant.IAssistantConsentRepository
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, PetMate.Application.Assistant.AssistantConsent> items = new();
+
+    public bool Has(Guid userId) => items.ContainsKey(userId);
+
+    public Task<PetMate.Application.Assistant.AssistantConsent?> Find(Guid userId, CancellationToken cancellationToken)
+        => Task.FromResult(items.TryGetValue(userId, out var value) ? value : null);
+
+    public Task Save(PetMate.Application.Assistant.AssistantConsent consent, CancellationToken cancellationToken)
+    {
+        items[consent.UserId] = consent;
+        return Task.CompletedTask;
+    }
+
+    public Task Delete(Guid userId, CancellationToken cancellationToken)
+    {
+        items.TryRemove(userId, out _);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Modelo falso (pm-177#CA-03): ninguna prueba llama a un proveedor real.</summary>
+public sealed class FakeAssistantModel : PetMate.Application.Assistant.IAssistantModel
+{
+    public List<IReadOnlyList<PetMate.Application.Assistant.ChatMessage>> Calls { get; } = [];
+
+    public string Reply { get; set; } = "La vacuna registrada es Rabia.";
+
+    public bool Fail { get; set; }
+
+    public Task<string> Complete(IReadOnlyList<PetMate.Application.Assistant.ChatMessage> messages, CancellationToken cancellationToken)
+    {
+        Calls.Add(messages);
+        return Fail ? throw new PetMate.Application.Assistant.AssistantUnavailableException() : Task.FromResult(Reply);
+    }
+}
+
 /// <summary>Recordatorios en memoria (pm-154): la clave es el registro de origen, como en Atlas.</summary>
 public sealed class InMemoryReminderRepository : PetMate.Application.Reminders.IReminderRepository
 {
