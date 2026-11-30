@@ -23,7 +23,7 @@ Sin paquetes ni servicios nuevos.
 
 ## 7. Riesgos y decisiones
 - CA-03 (403 sin consentimiento) se cumple y prueba con el endpoint de pm-173; T188 no se completa antes.
-- Texto y versionado del consentimiento sin definir: no se guarda versión.
+- Texto aprobado el 2026-11-30 (`docs/legal/consentimiento-asistente.md`). El versionado sigue sin definir: no se guarda versión.
 
 ## 8. Verificación
 `dotnet build PetMate.sln -c Release` y `dotnet test` de las suites Unit, Security y Contract; `scripts/check-sdd.ps1`.

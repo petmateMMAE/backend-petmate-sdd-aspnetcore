@@ -39,7 +39,8 @@ Detalle en [task.md](task.md).
 
 - Rutas propuestas: `GET /api/v1/assistant-consent/get` y `PUT /api/v1/assistant-consent/update`.
 - El texto debe informar la posible revisión humana por abuso (Constitución §11.1.3).
-- Texto del consentimiento y su versionado; actualización de la página de privacidad externa.
+- Texto aprobado el 2026-11-30: [consentimiento-asistente.md](../../docs/legal/consentimiento-asistente.md).
+- Por definir: versionado del texto (hoy un cambio no pide aceptar de nuevo) y actualización de la política de privacidad externa.
 
 ## 7. Aprobación
 

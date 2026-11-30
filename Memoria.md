@@ -689,3 +689,4 @@ Aprobados por el usuario (H7, H3, H8 opción A; H4 opción B; H6 A+B+C) y regist
 - **Decisiones del agente a confirmar:** longitudes (500/1000), salida de 1000 tokens y timeout de 30 s, texto del aviso, un rechazo global consume cupo del usuario, claves del cupo en Redis Auth.
 - **Pendiente:** pm-169; medir pm-174#CA-01 a CA-04 y pm-177#CA-03 con modelo real (falta ejecutor y umbral); variables en Terraform; ASVS; revisión independiente; integración.
 - **2026-11-30 — Aprobación del usuario (chat):** planes de `pm-169` a `pm-177` y decisiones provisionales (longitudes, espera y salida, aviso, consumo de cupo y claves en Redis Auth). El texto del consentimiento sigue pendiente: aún no se ha redactado. No equivale al cierre de Specs.
+- **2026-11-30:** el usuario aprobó el texto del consentimiento (`docs/legal/consentimiento-asistente.md`). Pendiente: confirmarlo contra el proveedor, revisión legal, versionado y política de privacidad.
