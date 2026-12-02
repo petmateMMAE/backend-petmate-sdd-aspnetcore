@@ -199,6 +199,9 @@ Cuerpo: `{ "displayName": "Ana Pérez", "phone": "55 1234 5678" }`. `phone` es o
 | POST | `/api/v1/devices/unregister` | Autenticado | `pm-152` / T170 | Implementado (pendiente de cierre) |
 | GET | `/api/v1/notification-settings/get` | Autenticado | `pm-157` / T175 | Implementado (pendiente de cierre) |
 | PUT | `/api/v1/notification-settings/update` | Autenticado | `pm-157` / T175 | Implementado (pendiente de cierre) |
+| GET | `/api/v1/assistant-consent/get` | Autenticado | `pm-170` / T188 | Implementado (pendiente de cierre) |
+| PUT | `/api/v1/assistant-consent/update` | Autenticado | `pm-170` / T188 | Implementado (pendiente de cierre) |
+| POST | `/api/v1/assistant/ask` | Autenticado | `pm-173` / T191 | Implementado, **apagado** (pendiente de pm-169 y pm-177) |
 
 #### POST `/api/v1/devices/register`
 
@@ -218,6 +221,25 @@ Cuerpo `{ "token": "..." }` (misma validación que el registro). Quita el token 
 #### GET y PUT `/api/v1/notification-settings/{get|update}`
 
 `data`: `vaccines`, `reviews`, `chat`, `followups` (bool), `sound` (`default`, `soft`, `silent`) y `reminderDaysBefore` (1 a 14). Sin preferencias guardadas el GET devuelve todo activo, `default` y 3. El PUT reemplaza todo (todos los campos son obligatorios; otros miembros devuelven 400). Las preferencias son de la cuenta del token. 401 sin autenticación.
+
+#### GET y PUT `/api/v1/assistant-consent/{get|update}`
+
+Consentimiento para enviar los datos de las mascotas propias al proveedor de IA. `data`: `accepted` (bool) y `updatedAtUtc` (nulo si nunca se guardó; entonces `accepted` es `false`). El PUT recibe `{ "accepted": true|false }`; sin el campo o con otros miembros devuelve 400. La cuenta sale del token. 401 sin autenticación. Límite: `USERS_RATE_LIMIT_PER_MINUTE`.
+
+#### POST `/api/v1/assistant/ask`
+
+Pregunta sobre una mascota propia. Cuerpo `{ "petId", "question", "history" }`: `question` obligatoria de hasta 500 caracteres; `history` opcional con hasta 6 mensajes `{ "role": "user" | "assistant", "content" }` de hasta 1000 caracteres. El servidor no guarda preguntas ni respuestas. `data`: `answer` (texto plano, hasta 1000 caracteres) y `disclaimer`. Respuesta con `Cache-Control: no-store`. Cupo: 10 preguntas diarias por usuario y un presupuesto diario global, ambos reiniciados a medianoche de America/Mexico_City; una llamada fallida consume cupo. Además aplica `USERS_RATE_LIMIT_PER_MINUTE`.
+
+| Código | Cuándo |
+|---|---|
+| 200 | Respuesta generada |
+| 400 | Cuerpo inválido o miembro desconocido |
+| 401 | Sin autenticación |
+| 403 | Sin consentimiento vigente (`assistant-consent`) |
+| 404 | La mascota no existe o es ajena |
+| 413 | Cuerpo mayor de 16 KB |
+| 429 | Cupo agotado (con `Retry-After`) |
+| 503 | Función apagada, modelo no disponible o límite que no se puede comprobar |
 
 #### POST `/api/v1/messages/send-photo?conversationId=`
 

@@ -131,6 +131,12 @@ public static class ApplicationServiceCollectionExtensions
         services.AddRequestHandler<PetMate.Application.Notifications.GetNotificationSettingsQuery, PetMate.Application.Notifications.NotificationSettings, PetMate.Application.Notifications.GetNotificationSettingsHandler>();
         services.AddRequestHandler<PetMate.Application.Notifications.UpdateNotificationSettingsCommand, PetMate.Application.Notifications.NotificationSettings, PetMate.Application.Notifications.UpdateNotificationSettingsHandler>();
         services.AddRequestValidator<PetMate.Application.Notifications.UpdateNotificationSettingsCommand, PetMate.Application.Notifications.UpdateNotificationSettingsCommandValidator>();
+        services.AddRequestHandler<PetMate.Application.Assistant.GetAssistantConsentQuery, PetMate.Application.Assistant.AssistantConsent, PetMate.Application.Assistant.GetAssistantConsentHandler>();
+        services.AddRequestHandler<PetMate.Application.Assistant.UpdateAssistantConsentCommand, PetMate.Application.Assistant.AssistantConsent, PetMate.Application.Assistant.UpdateAssistantConsentHandler>();
+        services.AddRequestValidator<PetMate.Application.Assistant.UpdateAssistantConsentCommand, PetMate.Application.Assistant.UpdateAssistantConsentCommandValidator>();
+        services.AddRequestHandler<PetMate.Application.Assistant.GetPetAssistantContextQuery, PetMate.Application.Assistant.PetAssistantContext?, PetMate.Application.Assistant.GetPetAssistantContextHandler>();
+        services.AddRequestHandler<PetMate.Application.Assistant.AskAssistantCommand, PetMate.Application.Assistant.AssistantAnswer, PetMate.Application.Assistant.AskAssistantHandler>();
+        services.AddRequestValidator<PetMate.Application.Assistant.AskAssistantCommand, PetMate.Application.Assistant.AskAssistantCommandValidator>();
         services.AddRequestHandler<GetNearbyBusinessesQuery, PagedResult<NearbyBusinessItem>, GetNearbyBusinessesHandler>();
         services.AddRequestValidator<GetNearbyBusinessesQuery, GetNearbyBusinessesQueryValidator>();
         services.AddRequestHandler<GetPublicBusinessQuery, PublicBusinessProfile?, GetPublicBusinessHandler>();

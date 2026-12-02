@@ -59,6 +59,14 @@ public sealed partial class ExceptionHandlingMiddleware(RequestDelegate next, IL
                     ApiResponseMessages.ForStatusCode(StatusCodes.Status503ServiceUnavailable),
                     null);
                 break;
+            case PetMate.Application.Assistant.AssistantUnavailableException:
+                // El adaptador ya registró estado y latencia; aquí no se añade detalle (pm-171#CA-03).
+                await ApiResponseFactory.WriteAsync<object?>(
+                    context,
+                    StatusCodes.Status503ServiceUnavailable,
+                    ApiResponseMessages.ForStatusCode(StatusCodes.Status503ServiceUnavailable),
+                    null);
+                break;
             case BadHttpRequestException badRequest:
                 // Error de cliente (cuerpo excedido, cabecera inválida): no se usa el mensaje del framework.
                 await ApiResponseFactory.WriteAsync<object?>(

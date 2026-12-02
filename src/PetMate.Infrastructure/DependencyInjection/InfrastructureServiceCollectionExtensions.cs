@@ -70,6 +70,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<PetMate.Application.Accounts.IAccountDeletionTokenRepository, MongoAccountDeletionTokenRepository>();
         services.AddSingleton<PetMate.Application.Reminders.IReminderRepository, MongoReminderRepository>();
         services.AddSingleton<PetMate.Application.Notifications.INotificationSettingsRepository, MongoNotificationSettingsRepository>();
+        services.AddSingleton<PetMate.Application.Assistant.IAssistantConsentRepository, MongoAssistantConsentRepository>();
 
         // Correo transaccional (pm-088): sin las tres variables no se envía nada (adaptador deshabilitado).
         if (EmailOptions.TryRead(name => configuration[name]) is { } emailOptions)
@@ -96,6 +97,21 @@ public static class InfrastructureServiceCollectionExtensions
         else
         {
             services.AddSingleton<PetMate.Application.Push.IPushSender, PetMate.Infrastructure.Push.DisabledPushSender>();
+        }
+
+        // Asistente de IA (pm-171): apagado salvo configuración completa; apagado no se llama a ningún proveedor.
+        if (PetMate.Infrastructure.Assistant.AssistantModelOptions.TryRead(name => configuration[name]) is { } assistantOptions)
+        {
+            services.AddSingleton(new PetMate.Application.Assistant.AssistantSettings(true, assistantOptions.DailyBudget));
+            services.AddSingleton<PetMate.Application.Assistant.IAssistantModel>(provider => new PetMate.Infrastructure.Assistant.OpenAiCompatibleAssistantModel(
+                new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) },
+                assistantOptions,
+                provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PetMate.Infrastructure.Assistant.OpenAiCompatibleAssistantModel>>()));
+        }
+        else
+        {
+            services.AddSingleton(PetMate.Application.Assistant.AssistantSettings.Disabled);
+            services.AddSingleton<PetMate.Application.Assistant.IAssistantModel, PetMate.Infrastructure.Assistant.DisabledAssistantModel>();
         }
 
         // Imágenes en Blob Storage (pm-079): sin cuenta ni cadena de conexión no hay almacenamiento y los

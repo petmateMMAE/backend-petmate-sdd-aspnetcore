@@ -50,7 +50,11 @@ PetMate es una aplicación móvil Android con tres funciones: **carnet de salud 
 
 ## 5. Fuera de alcance
 
-Cobro, IVA y ticket de la atención; verificación de correo o de celular; SMS; inteligencia artificial y aprendizaje automático (podrían incorporarse más adelante); inventario, punto de venta, suscripciones y pagos, empleados y roles personalizados, sitio web para negocios, agenda de citas, familia compartida y pedidos.
+Cobro, IVA y ticket de la atención; verificación de correo o de celular; SMS; inteligencia artificial y aprendizaje automático distintos del asistente de la sección 5.1; inventario, punto de venta, suscripciones y pagos, empleados y roles personalizados, sitio web para negocios, agenda de citas, familia compartida y pedidos.
+
+### 5.1 Asistente de IA (decisión del usuario, 2026-11-29)
+
+El Usuario pregunta sobre una de sus mascotas (la app envía `petId`) y recibe respuestas basadas en la información registrada (Constitución §11.1). La primera versión no guarda historial y permite 10 preguntas diarias por usuario. Se admite un proveedor externo solo si Azure no alcanza. Specs `pm-169` a `pm-177`.
 
 ## 6. Requisitos técnicos y de nube
 
@@ -58,4 +62,4 @@ Las fuentes de producto no prescriben la infraestructura. Los requisitos técnic
 
 ## 7. Trazabilidad
 
-La matriz de requisitos de las fuentes frente a los Specs está en la sección 5 de [`specs/traceability.md`](../specs/traceability.md). Todas las funcionalidades de las fuentes tienen ya un Spec (`pm-085` a `pm-167`), salvo lo excluido en la sección 5.
+La matriz de requisitos de las fuentes frente a los Specs está en la sección 5 de [`specs/traceability.md`](../specs/traceability.md). Todas las funcionalidades de las fuentes tienen ya un Spec (`pm-085` a `pm-167`), salvo lo excluido en la sección 5; el asistente de IA tiene los Specs `pm-169` a `pm-177`.

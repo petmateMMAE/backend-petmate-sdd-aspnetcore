@@ -100,7 +100,7 @@ internal sealed class MongoTestContext : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        foreach (var name in new[] { Names.Users, Names.Sessions, Names.Tokens, Names.Pets, Names.Vaccines, Names.Dewormings, Names.Weights, Names.Allergies, Names.PasswordResets, Names.Businesses, Names.BusinessServices, Names.AccessGrants, Names.ScanLogs, Names.Consultations, Names.Followups, Names.Conversations, Names.Messages })
+        foreach (var name in new[] { Names.Users, Names.Sessions, Names.Tokens, Names.Pets, Names.Vaccines, Names.Dewormings, Names.Weights, Names.Allergies, Names.PasswordResets, Names.Businesses, Names.BusinessServices, Names.AccessGrants, Names.ScanLogs, Names.Consultations, Names.Followups, Names.Conversations, Names.Messages, Names.AssistantConsents })
         {
             await database.DropCollectionAsync(name);
         }
