@@ -33,3 +33,11 @@ resource "azurerm_cognitive_deployment" "assistant" {
     capacity = var.assistant_capacity
   }
 }
+
+# El despliegue se creo una vez a mano con `az` (la API de Terraform recibio un bloqueo transitorio de Azure);
+# este bloque lo adopta para que el siguiente apply no intente crearlo otra vez.
+import {
+  for_each = local.assistant_on ? toset([var.assistant_model_name]) : toset([])
+  to       = azurerm_cognitive_deployment.assistant[0]
+  id       = "/subscriptions/${var.subscription_id}/resourceGroups/${var.resource_group_name}/providers/Microsoft.CognitiveServices/accounts/oai-petmate-${var.name_suffix}/deployments/${each.key}"
+}
