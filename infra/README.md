@@ -24,3 +24,7 @@ terraform init -backend-config="resource_group_name=rg-petmate-tfstate" -backend
 $env:TF_VAR_mongodb_uri = '<uri>'; $env:TF_VAR_jwt_signing_key = '<clave>'; $env:TF_VAR_alert_email = '<correo>'; $env:TF_VAR_subscription_id = '<id>'
 terraform plan
 ```
+
+**Notificaciones push (opcional).** Para que la API envie push, entregar el JSON de la cuenta de servicio de Firebase como
+`TF_VAR_fcm_service_account_json` (en CI, el secreto `TF_FCM_SERVICE_ACCOUNT_JSON`). Se guarda como secreto del Container App y
+llega a la API como `FCM_SERVICE_ACCOUNT_JSON`. Vacio, no se crea nada y la API simplemente no envia push. Nunca en el repositorio.
