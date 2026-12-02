@@ -153,9 +153,9 @@ variable "assistant_enabled" {
 }
 
 variable "assistant_location" {
-  description = "Region del recurso Azure OpenAI (no todas tienen cuota del modelo). Vacio usa la misma region del resto."
+  description = "Region del recurso Azure OpenAI (no todas tienen cuota del modelo). La politica de la suscripcion solo permite belgiumcentral, chilecentral, mexicocentral, norwayeast y francecentral; solo las de Europa tienen gpt-4o-mini."
   type        = string
-  default     = ""
+  default     = "francecentral"
 }
 
 variable "assistant_model_name" {
