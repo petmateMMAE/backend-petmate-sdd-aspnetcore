@@ -153,7 +153,7 @@ variable "assistant_enabled" {
 }
 
 variable "assistant_location" {
-  description = "Region del recurso Azure OpenAI (no todas tienen cuota del modelo). La politica de la suscripcion solo permite belgiumcentral, chilecentral, mexicocentral, norwayeast y francecentral; solo las de Europa tienen gpt-4o-mini."
+  description = "Region del recurso Azure OpenAI (no todas tienen cuota del modelo). La politica de la suscripcion solo permite belgiumcentral, chilecentral, mexicocentral, norwayeast y francecentral; gpt-4o-mini esta en retiro; se usa gpt-4.1-mini."
   type        = string
   default     = "francecentral"
 }
@@ -161,13 +161,13 @@ variable "assistant_location" {
 variable "assistant_model_name" {
   description = "Modelo a desplegar."
   type        = string
-  default     = "gpt-4o-mini"
+  default     = "gpt-4.1-mini"
 }
 
 variable "assistant_model_version" {
   description = "Version del modelo."
   type        = string
-  default     = "2024-07-18"
+  default     = "2025-04-14"
 }
 
 variable "assistant_capacity" {
