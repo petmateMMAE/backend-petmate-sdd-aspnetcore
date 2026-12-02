@@ -251,6 +251,15 @@ resource "azurerm_container_app" "api" {
     value = local.redis_connection.cache
   }
 
+  # Push (pm-153): la credencial de Firebase solo existe si se entrega; sin ella la API no envia notificaciones.
+  dynamic "secret" {
+    for_each = var.fcm_service_account_json == "" ? [] : [1]
+    content {
+      name  = "fcm-service-account-json"
+      value = var.fcm_service_account_json
+    }
+  }
+
   # Balanceador + HTTPS: el ingress del ambiente termina TLS con certificado válido de *.azurecontainerapps.io,
   # reparte entre las réplicas y redirige HTTP a HTTPS (allow_insecure_connections = false).
   ingress {
@@ -291,6 +300,13 @@ resource "azurerm_container_app" "api" {
       env {
         name  = "PETMATE_VERSION"
         value = var.api_version
+      }
+      dynamic "env" {
+        for_each = var.fcm_service_account_json == "" ? [] : [1]
+        content {
+          name        = "FCM_SERVICE_ACCOUNT_JSON"
+          secret_name = "fcm-service-account-json"
+        }
       }
       # Imágenes en Blob (pm-079): solo el nombre de la cuenta; la API entra con su identidad administrada.
       env {

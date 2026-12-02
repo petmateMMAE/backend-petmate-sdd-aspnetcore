@@ -61,6 +61,13 @@ variable "jwt_signing_key" {
   }
 }
 
+variable "fcm_service_account_json" {
+  description = "JSON completo de la cuenta de servicio de Firebase (Configuracion del proyecto > Cuentas de servicio > Generar clave privada). Si queda vacio, el backend no envia push. Secreto: solo por TF_VAR o por el secreto de GitHub, nunca en el repositorio."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "jwt_audience" {
   description = "Audiencia del JWT."
   type        = string
