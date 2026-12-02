@@ -47,6 +47,8 @@ public sealed record MongoCollectionNames(string Prefix = "")
     public string Reminders => Prefix + "reminders";
 
     public string NotificationSettings => Prefix + "notification_settings";
+
+    public string AssistantConsents => Prefix + "assistant_consents";
 }
 
 // Documentos de persistencia: viven en Infrastructure y mantienen Domain libre de atributos Bson.

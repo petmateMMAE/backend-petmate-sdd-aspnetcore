@@ -46,6 +46,7 @@ public sealed class AccountDeletionEndpointsTests
         Assert.Equal(0, factory.Sessions.SessionCount);
         Assert.Null(factory.Devices.OwnerOf(new string('t', 40)));
         Assert.False(factory.NotificationSettings.Has(userId));
+        Assert.False(factory.AssistantConsents.Has(userId));
         // La sesión que hizo la petición y el refresh token ya no sirven; la cuenta no puede iniciar sesión.
         using var after = await Send(client, HttpMethod.Get, "users/me/get");
         Assert.Equal(HttpStatusCode.Unauthorized, after.StatusCode);

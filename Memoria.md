@@ -663,3 +663,30 @@ Aprobados por el usuario (H7, H3, H8 opción A; H4 opción B; H6 A+B+C) y regist
 - **Razones para no aprobar aún (resumen):** pm-065 sin procedimiento ante agotamiento de créditos y presupuesto en USD; pm-066 con ADR-004 sin aprobar; pm-068 sin procedimiento de rotación de secretos; pm-069 con usuario de Atlas fuera de IaC; pm-070/071 sin aprobar, Redis autogestionado y sin pruebas negativas; pm-072 sin NSG, sin reglas de salida y sin pruebas de acceso denegado; pm-073 sin HSTS y con `TRUSTED_PROXIES` vacío; pm-075 cumple solo con `MODO_AHORRO=false`; pm-076 sin evidencia de reparto ni de retirar una réplica; pm-077 despliega sin aprobación humana (límite del plan gratuito de GitHub); pm-078 sin alerta de indisponibilidad; pm-082 sin CDN (ADR-007 lo difiere) y sin aprobar; pm-083 `destroy` incluiría la cuenta Blob con fotos privadas (sin `prevent_destroy`); pm-084 depende de todos los anteriores.
 - **Acción recomendada primero:** proteger la cuenta Blob `images` del `destroy` (pm-083 CA-03), porque es riesgo de pérdida de datos.
 - **Limitaciones:** `check-sdd.ps1` no se ejecutó (sin `pwsh`); no se consultó Azure, Atlas ni GitHub; la evidencia de despliegue es la de v0.1.0 (2026-11-06) y el `live` 200 del 2026-11-17.
+
+## Asistente de IA: enmienda v1.4.0 y Specs propuestos (2026-11-29)
+
+- **Decisiones del usuario (chat):** enmendar la constitución; admitir proveedor externo si Azure no alcanza; la app envía `petId`; sin historial en la primera versión; 10 preguntas diarias por usuario.
+- **Hecho:** Constitución v1.4.0 (§11.1), alcance de producto y Specs `pm-169` a `pm-177` (`T187` a `T195`) en estado «Propuesto», pendientes de aprobación. Sin plan ni código.
+- **Verificado en código:** la mascota es `_id` en `pets`; el carnet la referencia como `petId`.
+- **Riesgo:** no hay proveedor $0 confirmado (pm-169). Cuotas consultadas en fuentes de terceros, sin verificar en la cuenta.
+- **Fuera de la primera versión:** historial de conversaciones.
+- **Actualización (2026-11-29):** el usuario aprobó `pm-169` a `pm-177`. T187 en progreso: plan, gates y ADR-011 creados. Bloqueos: conflicto del §11.1.3 con la revisión de abuso de Azure, condiciones de Groq y verificación de la cuenta real.
+
+## pm-170 y pm-172 implementados (2026-11-30)
+
+- **Excepción del usuario (chat):** iniciar sin proveedor aunque dependencias implementadas siguen sin cierre formal.
+- **Hecho (pendiente de revisión y aprobación):** consentimiento (`assistant-consent/get|update`, colección `assistant_consents`, borrado con la cuenta) y contexto de la mascota (`GetPetAssistantContextQuery`, aún sin consumidor).
+- **Evidencia:** Build Release 0 advertencias; unitarias 361/361, seguridad 206/206, contrato 446/446; integración 12 pasadas y 73 omitidas (sin Mongo ni Redis de pruebas).
+- **Pendiente:** pm-170#CA-03 (con pm-173); integración Mongo sin ejecutar; planes sin revisar por el usuario; tamaño de contexto provisional (12.000 caracteres); enmienda del §11.1.3 y consulta de Azure sin respuesta (pm-169).
+- **2026-11-30:** Constitución v1.4.1 aprobada por el usuario (revisión humana solo por abuso). Consulta de solo lectura en Azure: la sesión es Free Trial sin recursos de PetMate; falta la suscripción de estudiantes para pm-169.
+
+## Asistente: pm-171 y pm-173 a pm-177 (2026-11-30)
+
+- **Excepción y valores aceptados por el usuario (chat):** avanzar sin proveedor; historial máximo 6 mensajes; cuota con reinicio a medianoche de Ciudad de México; un fallo consume cupo; presupuesto global configurable y sin valor no se llama al modelo.
+- **Hecho (pendiente de revisión y aprobación):** puerto y adaptador compatible con OpenAI, `POST /api/v1/assistant/ask`, instrucciones y saneado, límites, registros sin contenido y conjunto de evaluación. **Apagado** por defecto.
+- **Evidencia:** Build Release 0 advertencias; unitarias 365/365, seguridad 217/217, contrato 457/457; integración 12 pasadas y 73 omitidas.
+- **Decisiones del agente a confirmar:** longitudes (500/1000), salida de 1000 tokens y timeout de 30 s, texto del aviso, un rechazo global consume cupo del usuario, claves del cupo en Redis Auth.
+- **Pendiente:** pm-169; medir pm-174#CA-01 a CA-04 y pm-177#CA-03 con modelo real (falta ejecutor y umbral); variables en Terraform; ASVS; revisión independiente; integración.
+- **2026-11-30 — Aprobación del usuario (chat):** planes de `pm-169` a `pm-177` y decisiones provisionales (longitudes, espera y salida, aviso, consumo de cupo y claves en Redis Auth). El texto del consentimiento sigue pendiente: aún no se ha redactado. No equivale al cierre de Specs.
+- **2026-11-30:** el usuario aprobó el texto del consentimiento (`docs/legal/consentimiento-asistente.md`). Pendiente: confirmarlo contra el proveedor, revisión legal, versionado y política de privacidad.
