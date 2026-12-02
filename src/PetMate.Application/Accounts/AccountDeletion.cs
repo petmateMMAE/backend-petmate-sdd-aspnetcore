@@ -32,6 +32,7 @@ public sealed class AccountEraser(
     IScanLogRepository scans,
     IDeviceRepository devices,
     INotificationSettingsRepository settings,
+    Assistant.IAssistantConsentRepository assistantConsents,
     TimeProvider timeProvider,
     ITokenRevocationStore? revocations = null)
 {
@@ -85,6 +86,7 @@ public sealed class AccountEraser(
 
         await devices.DeleteByUser(userId, cancellationToken).ConfigureAwait(false);
         await settings.Delete(userId, cancellationToken).ConfigureAwait(false);
+        await assistantConsents.Delete(userId, cancellationToken).ConfigureAwait(false);
         await resets.DeleteByUser(userId, cancellationToken).ConfigureAwait(false);
         await deletionTokens.DeleteByUser(userId, cancellationToken).ConfigureAwait(false);
         await sessions.DeleteAllForUser(userId, cancellationToken).ConfigureAwait(false);

@@ -32,6 +32,7 @@ public sealed class AccountDeletionCoverageTests
         ["AccountDeletionTokens"] = "IAccountDeletionTokenRepository.DeleteByUser",
         ["Devices"] = "IDeviceRepository.DeleteByUser",
         ["NotificationSettings"] = "INotificationSettingsRepository.Delete",
+        ["AssistantConsents"] = "IAssistantConsentRepository.Delete",
     };
 
     [Fact]

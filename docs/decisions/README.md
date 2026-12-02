@@ -14,5 +14,6 @@
 | [ADR-008](ADR-008-observabilidad.md) | Observabilidad | **Observabilidad** | Propuesto |
 | [ADR-009](ADR-009-registro-de-contenedores.md) | Registro de contenedores | **Registro de contenedores** | Propuesto |
 | [ADR-010](ADR-010-secretos.md) | Gestión de secretos | **Secretos** | Propuesto |
+| [ADR-011](ADR-011-proveedor-ia.md) | Proveedor de IA | **Asistente de IA** (pm-169) | Propuesto |
 
 Cobertura de pm-063 CA-02: cómputo y Redis (ADR-003, con App Service, AKS y Azure Managed Redis como alternativas descartadas), balanceo (ADR-005), almacenamiento (ADR-006), CDN (ADR-007), observabilidad (ADR-008), registro (ADR-009) y secretos (ADR-010).

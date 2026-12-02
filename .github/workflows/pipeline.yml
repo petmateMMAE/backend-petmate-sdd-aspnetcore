@@ -304,6 +304,9 @@ jobs:
           - devices-unregister
           - notification-settings-get
           - notification-settings-update
+          - assistant-consent-get
+          - assistant-consent-update
+          - assistant-ask
           - health-live
           - health-ready
           - technical-mediator-probe
