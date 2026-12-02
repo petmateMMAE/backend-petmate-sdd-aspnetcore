@@ -104,7 +104,7 @@ resource "azurerm_container_app" "redis" {
     }
 
     container {
-      name   = each.value
+      name = each.value
       # Desde el ACR propio, NO desde Docker Hub. Comprobado el 2026-11-26: cualquier contenedor que tire de
       # docker.io en este entorno muere con CrashLoopBackOff, sin codigo de salida y sin una sola linea de log,
       # porque la descarga anonima se corta (limite de Docker Hub para las IP compartidas de Azure). Se probo
@@ -260,6 +260,15 @@ resource "azurerm_container_app" "api" {
     }
   }
 
+  # Asistente de IA (pm-171): la clave del recurso Azure OpenAI va como secreto; sin asistente no existe.
+  dynamic "secret" {
+    for_each = local.assistant_on ? [1] : []
+    content {
+      name  = "assistant-api-key"
+      value = azurerm_cognitive_account.assistant[0].primary_access_key
+    }
+  }
+
   # Balanceador + HTTPS: el ingress del ambiente termina TLS con certificado válido de *.azurecontainerapps.io,
   # reparte entre las réplicas y redirige HTTP a HTTPS (allow_insecure_connections = false).
   ingress {
@@ -306,6 +315,27 @@ resource "azurerm_container_app" "api" {
         content {
           name        = "FCM_SERVICE_ACCOUNT_JSON"
           secret_name = "fcm-service-account-json"
+        }
+      }
+      dynamic "env" {
+        for_each = local.assistant_on ? { ASSISTANT_ENABLED = "true", ASSISTANT_MODEL = var.assistant_model_name, ASSISTANT_DAILY_BUDGET = tostring(var.assistant_daily_budget) } : {}
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+      dynamic "env" {
+        for_each = local.assistant_on ? [1] : []
+        content {
+          name  = "ASSISTANT_API_URL"
+          value = "${azurerm_cognitive_account.assistant[0].endpoint}openai/v1/chat/completions"
+        }
+      }
+      dynamic "env" {
+        for_each = local.assistant_on ? [1] : []
+        content {
+          name        = "ASSISTANT_API_KEY"
+          secret_name = "assistant-api-key"
         }
       }
       # Imágenes en Blob (pm-079): solo el nombre de la cuenta; la API entra con su identidad administrada.

@@ -143,3 +143,41 @@ variable "redis_schedule" {
     end      = "0 23 * * *"
   }
 }
+
+# Asistente de IA (pm-169 a pm-177): apagado por defecto. Encendido crea un recurso Azure OpenAI con un modelo
+# desplegado y entrega al backend las variables ASSISTANT_*; la clave nunca pasa por el repositorio.
+variable "assistant_enabled" {
+  description = "Crea el recurso Azure OpenAI y enciende el asistente en la API. Con false no se crea nada ni se cobra nada."
+  type        = bool
+  default     = false
+}
+
+variable "assistant_location" {
+  description = "Region del recurso Azure OpenAI (no todas tienen cuota del modelo). Vacio usa la misma region del resto."
+  type        = string
+  default     = ""
+}
+
+variable "assistant_model_name" {
+  description = "Modelo a desplegar."
+  type        = string
+  default     = "gpt-4o-mini"
+}
+
+variable "assistant_model_version" {
+  description = "Version del modelo."
+  type        = string
+  default     = "2024-07-18"
+}
+
+variable "assistant_capacity" {
+  description = "Capacidad del despliegue en miles de tokens por minuto (GlobalStandard). Minimo para no gastar cuota."
+  type        = number
+  default     = 10
+}
+
+variable "assistant_daily_budget" {
+  description = "Tope global de preguntas al dia entre todos los usuarios (ASSISTANT_DAILY_BUDGET)."
+  type        = number
+  default     = 200
+}

@@ -28,3 +28,11 @@ terraform plan
 **Notificaciones push (opcional).** Para que la API envie push, entregar el JSON de la cuenta de servicio de Firebase como
 `TF_VAR_fcm_service_account_json` (en CI, el secreto `TF_FCM_SERVICE_ACCOUNT_JSON`). Se guarda como secreto del Container App y
 llega a la API como `FCM_SERVICE_ACCOUNT_JSON`. Vacio, no se crea nada y la API simplemente no envia push. Nunca en el repositorio.
+
+## Asistente de IA (pm-169 a pm-177)
+
+Apagado por defecto (`assistant_enabled = false`: no se crea ningun recurso). Para encenderlo basta la variable de
+GitHub `ASSISTANT_ENABLED=true` y correr el flujo `Infraestructura` (apply): crea un recurso Azure OpenAI (`oai-petmate-<sufijo>`)
+con un modelo desplegado (`assistant_model_name`, por defecto `gpt-4o-mini`, GlobalStandard, 10K TPM) y entrega a la API
+`ASSISTANT_ENABLED`, `ASSISTANT_API_URL`, `ASSISTANT_MODEL`, `ASSISTANT_DAILY_BUDGET` y `ASSISTANT_API_KEY` (secreto del Container App,
+tomado del propio recurso). Si la region de la app no tiene cuota del modelo, fijar `assistant_location`.
