@@ -201,6 +201,7 @@ Cuerpo: `{ "displayName": "Ana Pérez", "phone": "55 1234 5678" }`. `phone` es o
 | PUT | `/api/v1/notification-settings/update` | Autenticado | `pm-157` / T175 | Implementado (pendiente de cierre) |
 | GET | `/api/v1/assistant-consent/get` | Autenticado | `pm-170` / T188 | Implementado (pendiente de cierre) |
 | PUT | `/api/v1/assistant-consent/update` | Autenticado | `pm-170` / T188 | Implementado (pendiente de cierre) |
+| POST | `/api/v1/moderation/check-text` | Autenticado | spec 004 / T-002 | Implementado; apagado sin `MODERATION_API_URL` y `MODERATION_API_KEY` |
 | POST | `/api/v1/assistant/ask` | Autenticado | `pm-173` / T191 | Implementado, **apagado** (pendiente de pm-169 y pm-177) |
 
 #### POST `/api/v1/devices/register`
@@ -225,6 +226,10 @@ Cuerpo `{ "token": "..." }` (misma validación que el registro). Quita el token 
 #### GET y PUT `/api/v1/assistant-consent/{get|update}`
 
 Consentimiento para enviar los datos de las mascotas propias al proveedor de IA. `data`: `accepted` (bool) y `updatedAtUtc` (nulo si nunca se guardó; entonces `accepted` es `false`). El PUT recibe `{ "accepted": true|false }`; sin el campo o con otros miembros devuelve 400. La cuenta sale del token. 401 sin autenticación. Límite: `USERS_RATE_LIMIT_PER_MINUTE`.
+
+#### POST `/api/v1/moderation/check-text`
+
+Revisa un texto antes de publicarlo (Azure AI Content Safety). Cuerpo `{ "text" }` obligatorio de hasta 2000 caracteres; miembros desconocidos devuelven 400. `data`: `approved` (bool); no se devuelven categorías, puntajes ni proveedor. Rechaza si alguna categoría llega a severidad media. No guarda el texto. Respuesta con `Cache-Control: no-store`. Aplica `USERS_RATE_LIMIT_PER_MINUTE`. Códigos: 200, 400, 401, 503 (moderación apagada o sin respuesta: la app debe fallar cerrado).
 
 #### POST `/api/v1/assistant/ask`
 

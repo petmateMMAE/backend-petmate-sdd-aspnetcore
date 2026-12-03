@@ -1,0 +1,65 @@
+using System.Net;
+using Microsoft.Extensions.Logging.Abstractions;
+using PetMate.Application.Moderation;
+using PetMate.Infrastructure.Moderation;
+
+namespace PetMate.SecurityTests.Moderation;
+
+/// <summary>Adaptador de Azure AI Content Safety: umbral, cabecera de clave y fallo cerrado, con un proveedor falso.</summary>
+public sealed class AzureContentSafetyModeratorTests
+{
+    private sealed class Provider(HttpStatusCode status, string body) : HttpMessageHandler
+    {
+        public HttpRequestMessage? Request { get; private set; }
+
+        public string? Body { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Request = request;
+            Body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            return new HttpResponseMessage(status) { Content = new StringContent(body) };
+        }
+    }
+
+    private static AzureContentSafetyModerator Moderator(Provider provider)
+        => new(new HttpClient(provider), new ModerationOptions(new Uri("https://cs.example.com/"), "clave-de-prueba"), NullLogger<AzureContentSafetyModerator>.Instance);
+
+    [Theory]
+    [InlineData(0, 2, true)]
+    [InlineData(2, 2, true)]
+    [InlineData(0, 4, false)]
+    [InlineData(6, 0, false)]
+    public async Task Rejects_from_medium_severity_in_any_category(int hate, int violence, bool accepted)
+    {
+        var provider = new Provider(HttpStatusCode.OK, $$"""{"categoriesAnalysis":[{"category":"Hate","severity":{{hate}}},{"category":"Violence","severity":{{violence}}}]}""");
+
+        var result = await Moderator(provider).IsTextAcceptable("hola", CancellationToken.None);
+
+        Assert.Equal(accepted, result);
+        Assert.Equal("https://cs.example.com/contentsafety/text:analyze?api-version=2024-09-01", provider.Request!.RequestUri!.ToString());
+        Assert.Equal("clave-de-prueba", provider.Request.Headers.GetValues("Ocp-Apim-Subscription-Key").Single());
+        Assert.Contains("\"text\":\"hola\"", provider.Body, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, "")]
+    [InlineData(HttpStatusCode.TooManyRequests, "{}")]
+    [InlineData(HttpStatusCode.OK, "no es json")]
+    [InlineData(HttpStatusCode.OK, "{}")]
+    public async Task Any_provider_failure_is_reported_as_unavailable(HttpStatusCode status, string body)
+    {
+        await Assert.ThrowsAsync<ModerationUnavailableException>(() => Moderator(new Provider(status, body)).IsTextAcceptable("hola", CancellationToken.None));
+    }
+
+    [Fact]
+    public void Options_need_https_and_a_clean_key_and_never_print_it()
+    {
+        Assert.Null(ModerationOptions.TryRead(_ => null));
+        Assert.Null(ModerationOptions.TryRead(name => name == ModerationOptions.UrlVariable ? "http://cs.example.com" : "clave"));
+        Assert.Null(ModerationOptions.TryRead(name => name == ModerationOptions.UrlVariable ? "https://cs.example.com" : "cla\nve"));
+        var options = ModerationOptions.TryRead(name => name == ModerationOptions.UrlVariable ? "https://cs.example.com" : "clave-secreta");
+        Assert.NotNull(options);
+        Assert.DoesNotContain("clave-secreta", options.ToString(), StringComparison.Ordinal);
+    }
+}

@@ -99,6 +99,19 @@ public static class InfrastructureServiceCollectionExtensions
             services.AddSingleton<PetMate.Application.Push.IPushSender, PetMate.Infrastructure.Push.DisabledPushSender>();
         }
 
+        // Moderación de texto (spec 004): apagada salvo URL y clave; apagada responde 503 y la app falla cerrado.
+        if (PetMate.Infrastructure.Moderation.ModerationOptions.TryRead(name => configuration[name]) is { } moderationOptions)
+        {
+            services.AddSingleton<PetMate.Application.Moderation.IContentModerator>(provider => new PetMate.Infrastructure.Moderation.AzureContentSafetyModerator(
+                new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(10) },
+                moderationOptions,
+                provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PetMate.Infrastructure.Moderation.AzureContentSafetyModerator>>()));
+        }
+        else
+        {
+            services.AddSingleton<PetMate.Application.Moderation.IContentModerator, PetMate.Infrastructure.Moderation.DisabledContentModerator>();
+        }
+
         // Asistente de IA (pm-171): apagado salvo configuración completa; apagado no se llama a ningún proveedor.
         if (PetMate.Infrastructure.Assistant.AssistantModelOptions.TryRead(name => configuration[name]) is { } assistantOptions)
         {

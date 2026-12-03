@@ -1,0 +1,75 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using PetMate.Application.Moderation;
+
+namespace PetMate.Infrastructure.Moderation;
+
+/// <summary>Proveedor de moderación, leído solo del entorno. <c>ToString</c> no imprime la clave.</summary>
+public sealed record ModerationOptions(Uri Endpoint, string ApiKey)
+{
+    public const string UrlVariable = "MODERATION_API_URL";
+    public const string KeyVariable = "MODERATION_API_KEY";
+
+    public override string ToString() => nameof(ModerationOptions);
+
+    /// <summary><c>null</c> (apagado) salvo URL HTTPS y clave sin caracteres de control.</summary>
+    public static ModerationOptions? TryRead(Func<string, string?> read)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        return Uri.TryCreate(read(UrlVariable), UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps
+            && read(KeyVariable) is { Length: > 0 } key && !string.IsNullOrWhiteSpace(key) && !key.Any(char.IsControl)
+                ? new ModerationOptions(url, key.Trim())
+                : null;
+    }
+}
+
+public sealed class DisabledContentModerator : IContentModerator
+{
+    public Task<bool> IsTextAcceptable(string text, CancellationToken cancellationToken)
+        => throw new ModerationUnavailableException();
+}
+
+/// <summary>
+/// Azure AI Content Safety (<c>text:analyze</c>). Rechaza si alguna categoría llega a severidad media (4 en la escala de 4 niveles).
+/// Registra solo el código de estado: nunca el texto, el cuerpo de la respuesta ni la clave.
+/// </summary>
+public sealed partial class AzureContentSafetyModerator(HttpClient client, ModerationOptions options, ILogger<AzureContentSafetyModerator> logger) : IContentModerator
+{
+    // shortcut: umbral fijo (Q-02 sin definir); subir o bajar al decidir las categorías con el equipo.
+    private const int RejectFromSeverity = 4;
+
+    public async Task<bool> IsTextAcceptable(string text, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var status = 0;
+        try
+        {
+            var url = new Uri(options.Endpoint, "contentsafety/text:analyze?api-version=2024-09-01");
+            using var request = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = JsonContent.Create(new { text, outputType = "FourSeverityLevels" }),
+            };
+            request.Headers.Add("Ocp-Apim-Subscription-Key", options.ApiKey);
+            using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            status = (int)response.StatusCode;
+            if (response.IsSuccessStatusCode)
+            {
+                using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
+                var severities = document.RootElement.GetProperty("categoriesAnalysis").EnumerateArray().Select(c => c.GetProperty("severity").GetInt32());
+                return severities.All(s => s < RejectFromSeverity);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            LogFailed(logger, status);
+            throw new ModerationUnavailableException("La moderación no respondió.", ex);
+        }
+
+        LogFailed(logger, status);
+        throw new ModerationUnavailableException();
+    }
+
+    [LoggerMessage(EventId = 2301, Level = LogLevel.Warning, Message = "Moderación no disponible (estado {Status}).")]
+    private static partial void LogFailed(ILogger logger, int status);
+}
