@@ -13,7 +13,11 @@ public sealed class IdempotencyKeyMiddlewareTests
     {
         public Dictionary<string, string> Data { get; } = [];
         public Task<string?> Read(CacheKey key, CancellationToken ct) => Task.FromResult(Data.GetValueOrDefault(key.Value));
-        public Task<bool> Write(CacheKey key, string value, TimeSpan ttl, CancellationToken ct) { Data[key.Value] = value; return Task.FromResult(true); }
+        public Task<bool> Write(CacheKey key, string value, TimeSpan ttl, CancellationToken ct)
+        {
+            Data[key.Value] = value;
+            return Task.FromResult(true);
+        }
         public Task<bool> Remove(CacheKey key, CancellationToken ct) => Task.FromResult(Data.Remove(key.Value));
     }
 
@@ -23,14 +27,25 @@ public sealed class IdempotencyKeyMiddlewareTests
         context.Request.Method = method;
         context.Request.Path = path;
         context.Response.Body = new MemoryStream();
-        if (key is not null) { context.Request.Headers[IdempotencyKeyMiddleware.HeaderName] = key; }
-        if (user is not null) { context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", user)], "test")); }
+        if (key is not null)
+        {
+            context.Request.Headers[IdempotencyKeyMiddleware.HeaderName] = key;
+        }
+        if (user is not null)
+        {
+            context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", user)], "test"));
+        }
         return context;
     }
 
     private static async Task<int> Run(MemoryStore store, DefaultHttpContext context, int status, Action onExecute)
     {
-        var middleware = new IdempotencyKeyMiddleware(c => { onExecute(); c.Response.StatusCode = status; return Task.CompletedTask; });
+        var middleware = new IdempotencyKeyMiddleware(c =>
+        {
+            onExecute();
+            c.Response.StatusCode = status;
+            return Task.CompletedTask;
+        });
         await middleware.InvokeAsync(context, store);
         return context.Response.StatusCode;
     }
