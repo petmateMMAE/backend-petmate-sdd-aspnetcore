@@ -669,6 +669,10 @@
 | pm-177#CA-01 | T195 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | `AssistantPromptAndQuotaTests` |
 | pm-177#CA-02 | T195 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | `AssistantPromptAndQuotaTests` |
 | pm-177#CA-03 | T195 | Nueva | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | Pendiente |
+| pm-178#CA-01 | T196 | Nueva | En progreso (2026-12-03; implementada sin revisión independiente) | `EmailVerificationTests` |
+| pm-178#CA-02 | T196 | Nueva | En progreso (2026-12-03; implementada sin revisión independiente) | `EmailVerificationTests` |
+| pm-178#CA-03 | T196 | Nueva | En progreso (2026-12-03; implementada sin revisión independiente) | `EmailVerificationTests` |
+| pm-178#CA-04 | T196 | Nueva | En progreso (2026-12-03; implementada sin revisión independiente) | `EmailVerificationTests` |
 
 ## 5. Requisitos de las fuentes de producto → Specs
 

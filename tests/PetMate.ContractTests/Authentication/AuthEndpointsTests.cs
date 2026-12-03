@@ -360,6 +360,7 @@ public class AuthFlowFactory : IsolatedApiFactory
         Weights = new InMemoryWeightRepository();
         Allergies = new InMemoryAllergyRepository();
         PasswordResets = new InMemoryPasswordResetRepository();
+        EmailVerifications = new InMemoryPasswordResetRepository();
         Businesses = new InMemoryBusinessRepository();
         AccessGrants = new InMemoryAccessGrantRepository();
         ScanLogs = new InMemoryScanLogRepository();
@@ -435,6 +436,8 @@ public class AuthFlowFactory : IsolatedApiFactory
 
     public InMemoryPasswordResetRepository PasswordResets { get; }
 
+    public InMemoryPasswordResetRepository EmailVerifications { get; }
+
     public InMemoryBusinessRepository Businesses { get; }
 
     public InMemoryAccessGrantRepository AccessGrants { get; }
@@ -496,6 +499,8 @@ public class AuthFlowFactory : IsolatedApiFactory
             services.AddSingleton<IPetRepository>(Pets);
             services.RemoveAll<PetMate.Application.Authentication.IPasswordResetRepository>();
             services.AddSingleton<PetMate.Application.Authentication.IPasswordResetRepository>(PasswordResets);
+            services.RemoveAll<PetMate.Application.Authentication.IEmailVerificationRepository>();
+            services.AddSingleton<PetMate.Application.Authentication.IEmailVerificationRepository>(EmailVerifications);
             services.RemoveAll<PetMate.Application.Access.IAccessGrantRepository>();
             services.AddSingleton<PetMate.Application.Access.IAccessGrantRepository>(AccessGrants);
             services.RemoveAll<PetMate.Application.Access.IScanLogRepository>();

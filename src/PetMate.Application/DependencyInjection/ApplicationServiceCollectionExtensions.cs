@@ -52,6 +52,9 @@ public static class ApplicationServiceCollectionExtensions
         services.AddRequestValidator<RefreshCommand, RefreshCommandValidator>();
         services.AddRequestValidator<LogoutCommand, LogoutCommandValidator>();
         services.AddRequestHandler<ForgotPasswordCommand, AuthResult<Unit>, ForgotPasswordHandler>();
+        services.AddRequestHandler<ResendVerificationCommand, AuthResult<Unit>, ResendVerificationHandler>();
+        services.AddRequestHandler<VerifyEmailCommand, AuthResult<Unit>, VerifyEmailHandler>();
+        services.AddRequestValidator<VerifyEmailCommand, VerifyEmailCommandValidator>();
         services.AddRequestHandler<ResetPasswordCommand, AuthResult<Unit>, ResetPasswordHandler>();
         services.AddRequestValidator<ForgotPasswordCommand, ForgotPasswordCommandValidator>();
         services.AddRequestValidator<ResetPasswordCommand, ResetPasswordCommandValidator>();

@@ -6,7 +6,7 @@
 
 - Estructura plana `specs/pm-NNN-slug/` con `spec.md` y `task.md`; `plan.md` y `checklists/gates.md` se crean en la fase de plan, tras la aprobación del Spec.
 - Numeración de Specs `pm-001`…`pm-177`: global, secuencial e inmutable. Un Spec retirado pasa a `Reemplazado`.
-- Tasks globales `T001`…`T195`: `T001`–`T041` históricas (identificador, alcance y estado intactos), `T042`–`T054` retrospectivas, `T055`–`T195` nuevas.
+- Tasks globales `T001`…`T196`: `T001`–`T041` históricas (identificador, alcance y estado intactos), `T042`–`T054` retrospectivas, `T055`–`T195` nuevas.
 - Cada Task tiene un único Spec principal; criterios citados como `pm-NNN#CA-NN`.
 - Estado de Spec al migrar: `En revisión` si tiene Tasks históricas cerradas, verificadas o implementadas, o retrospectivas (texto nuevo pendiente de aprobación humana); `Propuesto` en los demás casos. Ninguna Task cambia de estado por la migración.
 - Plataforma cloud: Microsoft Azure con Azure for Students (Constitución §8). Los Specs cloud documentan servicios candidatos como hipótesis; ninguno se asume gratuito hasta completar pm-062.
@@ -192,6 +192,7 @@
 | [pm-175-ai-usage-limits](pm-175-ai-usage-limits/spec.md) | En progreso | L16 | pm-036, pm-173 | T193 | Acotar el uso del asistente por usuario y en total para no exceder la cuota a $0. |
 | [pm-176-ai-privacy-observability](pm-176-ai-privacy-observability/spec.md) | En progreso | L16 | pm-051, pm-054, pm-173 | T194 | Observar el asistente sin exponer su contenido. |
 | [pm-177-ai-evaluation-set](pm-177-ai-evaluation-set/spec.md) | En progreso | L17 | pm-174 | T195 | Medir el comportamiento del asistente con un conjunto de preguntas de referencia antes de publicarlo. |
+| [pm-178-email-verification](pm-178-email-verification/spec.md) | En progreso | L7 | pm-088 | T196 | La cuenta autenticada confirma su correo con un código de 6 dígitos enviado por correo |
 
 ## Orden de ejecución por niveles
 
@@ -218,7 +219,7 @@ Un Spec solo puede iniciarse cuando sus dependencias están completas. Dentro de
 | L16 | pm-145, pm-146, pm-150, pm-159, pm-174, pm-175, pm-176 |
 | L17 | pm-149, pm-177 |
 
-## Tasks T001–T195
+## Tasks T001–T196
 
 | Task | Tipo | Spec principal | Estado | Título |
 |---|---|---|---|---|
@@ -417,6 +418,7 @@ Un Spec solo puede iniciarse cuando sus dependencias están completas. Dentro de
 | T193 | Nueva | [pm-175](pm-175-ai-usage-limits/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente) | Limitar el uso |
 | T194 | Nueva | [pm-176](pm-176-ai-privacy-observability/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente) | Registros y caché del asistente |
 | T195 | Nueva | [pm-177](pm-177-ai-evaluation-set/spec.md) | En progreso (2026-11-30; implementada sin revisión independiente; CA-03 pendiente) | Evaluar las respuestas |
+| T196 | Nueva | [pm-178](pm-178-email-verification/spec.md) | En progreso (2026-12-03; implementada sin revisión independiente) | Verificar el correo con un código |
 
 ## Primer hito
 

@@ -700,6 +700,14 @@ public sealed class FakeEmailSender : PetMate.Application.Authentication.IEmailS
 
     public List<(string To, string Token)> DeletionSent { get; } = [];
 
+    public List<(string To, string Code)> VerificationSent { get; } = [];
+
+    public Task<bool> SendVerification(string toEmail, string code, CancellationToken cancellationToken)
+    {
+        VerificationSent.Add((toEmail, code));
+        return Task.FromResult(Succeeds);
+    }
+
     public Task<bool> SendAccountDeletion(string toEmail, string deletionToken, CancellationToken cancellationToken)
     {
         if (Throws)
@@ -732,7 +740,7 @@ public sealed class FakeEmailSender : PetMate.Application.Authentication.IEmailS
 }
 
 /// <summary>Tokens de restablecimiento en memoria con consumo atómico.</summary>
-public sealed class InMemoryPasswordResetRepository : PetMate.Application.Authentication.IPasswordResetRepository
+public sealed class InMemoryPasswordResetRepository : PetMate.Application.Authentication.IPasswordResetRepository, PetMate.Application.Authentication.IEmailVerificationRepository
 {
     private readonly object gate = new();
     private readonly Dictionary<string, (PetMate.Domain.Users.PasswordResetToken Token, bool Used)> byHash = [];

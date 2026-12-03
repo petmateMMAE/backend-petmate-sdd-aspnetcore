@@ -22,6 +22,12 @@ public static class AuthThrottleRules
     public const string ScanScope = "scan-business";
 
     /// <summary>Intentos de confirmar la contraseña al eliminar la cuenta, por usuario (pm-161#CA-04).</summary>
+    /// <summary>Intentos de confirmar el código de verificación de correo, por usuario (pm-178).</summary>
+    public const string VerifyEmailScope = "verify-email";
+
+    /// <summary>Reenvíos del código de verificación de correo, por usuario (pm-178).</summary>
+    public const string ResendVerificationScope = "resend-verification";
+
     public const string DeleteAccountScope = "delete-account";
 
     /// <summary>Solicitudes de eliminación de cuenta por la web, por correo (pm-164#CA-03).</summary>
@@ -43,6 +49,10 @@ public static class AuthThrottleRules
     public static readonly AuthThrottleRule Scan = new(20, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5));
 
     // pm-161: 5 intentos por usuario en 15 minutos; el sexto bloquea 15 minutos.
+    public static readonly AuthThrottleRule VerifyEmail = new(5, TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15));
+
+    public static readonly AuthThrottleRule ResendVerification = new(3, TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15));
+
     public static readonly AuthThrottleRule DeleteAccount = new(5, TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15));
 
     // pm-164: igual que el restablecimiento: 3 solicitudes por correo en 15 minutos; la cuarta espera 15 minutos.

@@ -30,6 +30,7 @@ public sealed class AccountDeletionCoverageTests
         ["Businesses"] = "DeleteBusinessHandler",
         ["BusinessServices"] = "DeleteBusinessHandler",
         ["AccountDeletionTokens"] = "IAccountDeletionTokenRepository.DeleteByUser",
+        ["EmailVerifications"] = "IEmailVerificationRepository.DeleteByUser",
         ["Devices"] = "IDeviceRepository.DeleteByUser",
         ["NotificationSettings"] = "INotificationSettingsRepository.Delete",
         ["AssistantConsents"] = "IAssistantConsentRepository.Delete",

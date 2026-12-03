@@ -163,6 +163,8 @@ Cuerpo `{ "token": "..." }`. Elimina la cuenta con el mismo efecto que `DELETE u
 |---|---|---|---|---|
 | GET | `/api/v1/users/me/get` | Autenticado | `pm-037` / T026 | Implementado (cerrado el 2026-11-08) |
 | PUT | `/api/v1/users/me/update` | Autenticado | `pm-038` / T027 | Implementado (cerrado el 2026-11-08) |
+| POST | `/api/v1/users/me/resend-verification` | Autenticado | `pm-178` / T196 | Implementado (pendiente de cierre) |
+| POST | `/api/v1/users/me/verify-email` | Autenticado | `pm-178` / T196 | Implementado (pendiente de cierre) |
 | DELETE | `/api/v1/users/me/delete` | Autenticado | `pm-161` a `pm-163` / T179–T181 | Implementado (pendiente de cierre) |
 
 ### Contratos de perfil
@@ -266,6 +268,14 @@ Próximos recordatorios de vacunas, desparasitaciones y revisiones de seguimient
 #### POST `/api/v1/reminders/mark-read`
 
 Cuerpo `{ "id": "<id del recordatorio>" }`. Marca como leído un recordatorio propio (`isRead` pasa a `true`). Idempotente. 200 `data: null`; 400 sin `id`, con `id` vacío o con miembros desconocidos; 401; 404 si no existe o es de otra cuenta.
+
+#### POST `/api/v1/users/me/resend-verification`
+
+Sin cuerpo. Envía a la cuenta autenticada un código de 6 dígitos para verificar su correo (vence en 1 hora; invalida los anteriores). 200 `null`; 401; 429 con `Retry-After` (3 envíos cada 15 minutos). La verificación no bloquea el inicio de sesión (pm-178).
+
+#### POST `/api/v1/users/me/verify-email`
+
+Cuerpo `{ "code": "123456" }` (otros miembros devuelven 400). Confirma el código recibido. 200 `null`; 400 con el mismo mensaje para código incorrecto, vencido, usado o de otra cuenta y para cuerpos inválidos; 401; 429 con `Retry-After` (5 intentos cada 15 minutos).
 
 #### DELETE `/api/v1/users/me/delete`
 
