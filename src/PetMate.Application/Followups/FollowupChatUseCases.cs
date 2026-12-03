@@ -229,7 +229,7 @@ public sealed class UpdateFollowupHandler(
 
         if (changes.Count > 0)
         {
-            await notifier.Notify(followup.OwnerId, NotificationTopic.Followups, new PushMessage($"{followup.PetName}: seguimiento", string.Join(' ', changes)), cancellationToken).ConfigureAwait(false);
+            await notifier.Notify(followup.OwnerId, NotificationTopic.Followups, new PushMessage($"{followup.PetName}: seguimiento", string.Join(' ', changes), PushMessage.Target("followup", followup.ConsultationId, $"followup-{followup.Id:N}-{now:yyyyMMddHHmmss}")), cancellationToken).ConfigureAwait(false);
         }
 
         var conversation = await conversations.FindByFollowup(followup.Id, cancellationToken).ConfigureAwait(false);
@@ -436,7 +436,10 @@ internal static class ChatNotifications
             : notifier.Notify(
                 recipient,
                 NotificationTopic.Chat,
-                new PushMessage("Nuevo mensaje", toOwner ? "Tu veterinaria te escribió en el seguimiento." : "Un cliente te escribió en el seguimiento."),
+                new PushMessage(
+                    "Nuevo mensaje",
+                    toOwner ? "Tu veterinaria te escribió en el seguimiento." : "Un cliente te escribió en el seguimiento.",
+                    PushMessage.Target("chat", conversation.Id, $"chat-{conversation.Id:N}-{nowUtc:yyyyMMddHHmmssfff}")),
                 cancellationToken);
     }
 }
@@ -664,7 +667,7 @@ public sealed class ReopenConversationHandler(
             await messages.Add(Message.FromSystem(conversation.Id, seq, "La veterinaria reabrió el seguimiento.", now), cancellationToken).ConfigureAwait(false);
 
             // pm-158: reabrir es un cambio de estado del seguimiento: se avisa al dueño.
-            await notifier.Notify(followup.OwnerId, NotificationTopic.Followups, new PushMessage($"{followup.PetName}: seguimiento", "Estado: En tratamiento."), cancellationToken).ConfigureAwait(false);
+            await notifier.Notify(followup.OwnerId, NotificationTopic.Followups, new PushMessage($"{followup.PetName}: seguimiento", "Estado: En tratamiento.", PushMessage.Target("followup", followup.ConsultationId, $"followup-{followup.Id:N}-{now:yyyyMMddHHmmss}")), cancellationToken).ConfigureAwait(false);
         }
 
         return AccessOutcome.Ok(FollowupResult.From(followup, DateOnly.FromDateTime(now), conversation.Id));

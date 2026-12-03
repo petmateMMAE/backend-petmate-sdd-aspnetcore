@@ -116,6 +116,25 @@ public sealed class FcmPushSenderTests
     }
 
     [Fact]
+    public async Task The_message_carries_only_technical_target_data_when_given_and_omits_it_otherwise()
+    {
+        using var h = new Harness();
+        var petId = Guid.NewGuid();
+
+        await h.Sender.Send("token-de-dispositivo-0123456789", Message with { Data = PushMessage.Target("health", petId, "evento-1") }, CancellationToken.None);
+        await h.Sender.Send("token-de-dispositivo-0123456789", Message, CancellationToken.None);
+
+        using var withData = JsonDocument.Parse(h.Handler.Calls[1].Body);
+        var data = withData.RootElement.GetProperty("message").GetProperty("data");
+        Assert.Equal("health", data.GetProperty("category").GetString());
+        Assert.Equal(petId.ToString(), data.GetProperty("targetId").GetString());
+        Assert.Equal("evento-1", data.GetProperty("eventKey").GetString());
+        Assert.Equal(3, data.EnumerateObject().Count());
+        using var withoutData = JsonDocument.Parse(h.Handler.Calls[2].Body);
+        Assert.False(withoutData.RootElement.GetProperty("message").TryGetProperty("data", out _));
+    }
+
+    [Fact]
     public async Task The_access_token_is_reused_until_it_is_about_to_expire()
     {
         using var h = new Harness();
