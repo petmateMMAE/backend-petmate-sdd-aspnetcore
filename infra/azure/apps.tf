@@ -269,6 +269,15 @@ resource "azurerm_container_app" "api" {
     }
   }
 
+  # Correo (recuperacion de contrasena): la cadena de conexion de Communication Services va como secreto; sin correo no existe.
+  dynamic "secret" {
+    for_each = local.email_on ? [1] : []
+    content {
+      name  = "acs-connection-string"
+      value = azurerm_communication_service.mail[0].primary_connection_string
+    }
+  }
+
   # Balanceador + HTTPS: el ingress del ambiente termina TLS con certificado válido de *.azurecontainerapps.io,
   # reparte entre las réplicas y redirige HTTP a HTTPS (allow_insecure_connections = false).
   ingress {
@@ -336,6 +345,20 @@ resource "azurerm_container_app" "api" {
         content {
           name        = "ASSISTANT_API_KEY"
           secret_name = "assistant-api-key"
+        }
+      }
+      dynamic "env" {
+        for_each = local.email_on ? [1] : []
+        content {
+          name        = "ACS_CONNECTION_STRING"
+          secret_name = "acs-connection-string"
+        }
+      }
+      dynamic "env" {
+        for_each = local.email_on ? [1] : []
+        content {
+          name  = "ACS_EMAIL_FROM"
+          value = "DoNotReply@${azurerm_email_communication_service_domain.mail[0].mail_from_sender_domain}"
         }
       }
       # Imágenes en Blob (pm-079): solo el nombre de la cuenta; la API entra con su identidad administrada.

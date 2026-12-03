@@ -181,3 +181,16 @@ variable "assistant_daily_budget" {
   type        = number
   default     = 200
 }
+
+# Correo transaccional (recuperacion de contrasena) con Azure Communication Services. Apagado: no se crea ni se cobra nada.
+variable "email_enabled" {
+  description = "Crea Azure Communication Services Email (dominio administrado por Azure) y entrega a la API ACS_CONNECTION_STRING y EMAIL_FROM."
+  type        = bool
+  default     = false
+}
+
+variable "email_data_location" {
+  description = "Ubicacion de datos de Communication Services (no es region de computo): por ejemplo United States o Europe."
+  type        = string
+  default     = "United States"
+}
