@@ -295,6 +295,7 @@ No son endpoints: ocurren como efecto de otros. Cambiar el estado o la próxima 
 | POST | `/api/v1/allergies/create` | User + propietario | `pm-102` | Implementado (pendiente de cierre) |
 | GET | `/api/v1/allergies/get-all` | User + propietario | `pm-102` | Implementado (pendiente de cierre) |
 | PUT | `/api/v1/allergies/update/{id}` | User + propietario | `pm-103` | Implementado (pendiente de cierre) |
+| DELETE | `/api/v1/allergies/delete/{id}` | User + propietario | `pm-103` | Implementado (pendiente de cierre) |
 | POST | `/api/v1/businesses/create` | User (negocio de la cuenta) | `pm-107` | Implementado (pendiente de cierre) |
 | GET | `/api/v1/businesses/get` | User (negocio de la cuenta) | `pm-168` | Implementado (pendiente de cierre) |
 | PUT | `/api/v1/businesses/update-location` | User (negocio de la cuenta) | `pm-108` | Implementado (pendiente de cierre) |

@@ -185,6 +185,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddRequestHandler<CreateAllergyCommand, CarnetResult<AllergyResult>, CreateAllergyHandler>();
         services.AddRequestHandler<ListAllergiesQuery, CarnetResult<PagedResult<AllergyResult>>, ListAllergiesHandler>();
         services.AddRequestHandler<UpdateAllergyCommand, CarnetResult<AllergyResult>, UpdateAllergyHandler>();
+        services.AddRequestHandler<DeleteAllergyCommand, CarnetStatus, DeleteAllergyHandler>();
         services.AddRequestValidator<CreateAllergyCommand, CreateAllergyCommandValidator>();
         services.AddRequestValidator<UpdateAllergyCommand, UpdateAllergyCommandValidator>();
         services.AddRequestValidator<ListAllergiesQuery, ListAllergiesQueryValidator>();

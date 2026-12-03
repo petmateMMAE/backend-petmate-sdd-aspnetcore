@@ -345,6 +345,28 @@ public sealed class CarnetEndpointsTests
         await AssertWrapper(await Send(factory.CreateClient(), HttpMethod.Get, $"allergies/get-all?petId={pet}"), HttpStatusCode.Unauthorized);
     }
 
+    [Trait("Endpoint", "allergies-delete")]
+    [Fact]
+    public async Task Allergy_delete_removes_own_records_but_not_business_ones_nor_foreign_ones()
+    {
+        using var factory = new AuthFlowFactory();
+        var owner = Guid.NewGuid();
+        using var client = Client(factory, owner, UserRole.User);
+        using var other = Client(factory, Guid.NewGuid(), UserRole.User);
+        var pet = Guid.Parse(await CreatePet(client));
+        using var created = await Send(client, HttpMethod.Post, "allergies/create", $"{{\"petId\":\"{pet}\",\"name\":\"Pollo\",\"kind\":\"Allergy\"}}");
+        using var createdDoc = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
+        var id = createdDoc.RootElement.GetProperty("data").GetProperty("id").GetString();
+        var fromBusiness = Allergy.Create(pet, owner, RecordProvenance.ByBusiness(Guid.NewGuid(), "Veterinaria Sol"), new AllergyDetails("Penicilina", AllergyKind.Allergy, null, null), factory.Clock.GetUtcNow().UtcDateTime);
+        await factory.Allergies.Add(fromBusiness, CancellationToken.None);
+
+        await AssertWrapper(await Send(other, HttpMethod.Delete, $"allergies/delete/{id}"), HttpStatusCode.NotFound);
+        await AssertWrapper(await Send(client, HttpMethod.Delete, $"allergies/delete/{fromBusiness.Id}"), HttpStatusCode.Forbidden);
+        await AssertWrapper(await Send(client, HttpMethod.Delete, $"allergies/delete/{id}"), HttpStatusCode.OK);
+        await AssertWrapper(await Send(client, HttpMethod.Delete, $"allergies/delete/{id}"), HttpStatusCode.NotFound);
+        await AssertWrapper(await Send(factory.CreateClient(), HttpMethod.Delete, $"allergies/delete/{id}"), HttpStatusCode.Unauthorized);
+    }
+
     [Trait("Endpoint", "allergies-update")]
     [Fact]
     public async Task Allergy_update_resolves_and_reactivates_and_rejects_foreign_business_and_incomplete_requests()
