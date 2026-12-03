@@ -88,6 +88,51 @@ public sealed class UsersController(ISender sender) : ControllerBase
         return ApiResponseFactory.Create<object?>(StatusCodes.Status403Forbidden, "No se pudo confirmar la eliminación de la cuenta.", null);
     }
 
+    /// <summary>Envía a la cuenta autenticada un código de 6 dígitos para verificar su correo (pm-178).</summary>
+    [HttpPost("me/resend-verification")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status429TooManyRequests)]
+    public async Task<ObjectResult> ResendVerification(CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthenticated();
+        }
+
+        var result = await sender.Send(new ResendVerificationCommand(userId), cancellationToken);
+        return result.IsSuccess ? ApiResponseFactory.Ok<object?>("Te enviamos un código de verificación.", null) : VerificationFailure(result);
+    }
+
+    /// <summary>Confirma el código enviado al correo (pm-178). Un código incorrecto, vencido o usado responde 400.</summary>
+    [HttpPost("me/verify-email")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<ValidationErrorsData>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status429TooManyRequests)]
+    public async Task<ObjectResult> VerifyEmail([FromBody] VerifyEmailRequest request, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthenticated();
+        }
+
+        var result = await sender.Send(new VerifyEmailCommand(userId, request.Code ?? string.Empty), cancellationToken);
+        return result.IsSuccess ? ApiResponseFactory.Ok<object?>("Correo verificado correctamente.", null) : VerificationFailure(result);
+    }
+
+    private ObjectResult VerificationFailure(AuthResult<Unit> result)
+    {
+        if (result.Error != AuthError.TooManyRequests)
+        {
+            return ApiResponseFactory.Create<object?>(StatusCodes.Status400BadRequest, "El código es incorrecto o venció.", null);
+        }
+
+        var seconds = (int)Math.Ceiling(Math.Max(1, (result.RetryAfter ?? TimeSpan.FromSeconds(1)).TotalSeconds));
+        Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return ApiResponseFactory.Create<object?>(StatusCodes.Status429TooManyRequests, ApiResponseMessages.ForStatusCode(StatusCodes.Status429TooManyRequests), null);
+    }
+
     private bool TryGetUserId(out Guid userId) => Guid.TryParse(User.FindFirst("sub")?.Value, out userId);
 
     private static ObjectResult Unauthenticated() => ApiResponseFactory.Create<object?>(

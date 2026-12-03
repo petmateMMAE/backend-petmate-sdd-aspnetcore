@@ -102,6 +102,18 @@ public sealed class MongoIndexInitializer(IMongoDatabase database, MongoCollecti
             ],
             cancellationToken).ConfigureAwait(false);
 
+        // pm-178: los códigos de verificación de correo usan la misma forma y los mismos índices.
+        await database.GetCollection<PasswordResetDocument>(names.EmailVerifications).Indexes.CreateManyAsync(
+            [
+                new CreateIndexModel<PasswordResetDocument>(
+                    Builders<PasswordResetDocument>.IndexKeys.Ascending(d => d.TokenHash),
+                    new CreateIndexOptions { Name = "ux_email_verifications_tokenHash", Unique = true }),
+                new CreateIndexModel<PasswordResetDocument>(
+                    Builders<PasswordResetDocument>.IndexKeys.Ascending(d => d.ExpiresAtUtc),
+                    new CreateIndexOptions { Name = "ttl_email_verifications_expiresAtUtc", ExpireAfter = TimeSpan.FromDays(1) }),
+            ],
+            cancellationToken).ConfigureAwait(false);
+
         // pm-164: los tokens de confirmación de eliminación usan la misma forma y los mismos índices que los de restablecimiento.
         await database.GetCollection<PasswordResetDocument>(names.AccountDeletionTokens).Indexes.CreateManyAsync(
             [

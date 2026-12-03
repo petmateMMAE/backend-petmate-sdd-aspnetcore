@@ -50,6 +50,17 @@ public sealed partial class AcsEmailSender(HttpClient client, AcsEmailOptions op
             cancellationToken);
     }
 
+    public Task<bool> SendVerification(string toEmail, string code, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(toEmail);
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        return Send(
+            toEmail,
+            "Verifica tu correo de PetMate",
+            $"<p>Tu código para verificar tu correo en PetMate es:</p><p><code>{System.Net.WebUtility.HtmlEncode(code)}</code></p><p>Vence en 1 hora. Si no lo pediste, ignora este correo.</p>",
+            cancellationToken);
+    }
+
     // La eliminación de cuenta ocurre dentro de la app (sin correo ni URL): no se envía nada.
     public Task<bool> SendAccountDeletion(string toEmail, string deletionToken, CancellationToken cancellationToken) => Task.FromResult(false);
 
