@@ -45,7 +45,7 @@ public sealed record Medication(string Name, string Dose, string Frequency, stri
 }
 
 /// <summary>Datos de una consulta (pm-131): motivo y diagnóstico obligatorios, peso opcional y una receta con varios medicamentos.</summary>
-public sealed record ConsultationDetails(string? Reason, string? Diagnosis, decimal? WeightKg, IReadOnlyList<MedicationDetails>? Medications)
+public sealed record ConsultationDetails(string? Reason, string? Diagnosis, decimal? WeightKg, IReadOnlyList<MedicationDetails>? Medications, ChargeDetails? Charge = null)
 {
     public IReadOnlyList<string> InvalidFields()
     {
@@ -70,6 +70,11 @@ public sealed record ConsultationDetails(string? Reason, string? Diagnosis, deci
             fields.Add("medications");
         }
 
+        if (Charge is not null && !Charge.IsValid())
+        {
+            fields.Add("charge");
+        }
+
         return fields;
     }
 }
@@ -88,9 +93,10 @@ public sealed class Consultation : HealthRecord
 
     private readonly List<Medication> medications;
 
-    private Consultation(Guid id, Guid petId, Guid ownerId, RecordProvenance provenance, DateOnly consultedOn, string reason, string diagnosis, decimal? weightKg, IEnumerable<Medication> medications, DateTime createdAtUtc)
+    private Consultation(Guid id, Guid petId, Guid ownerId, RecordProvenance provenance, DateOnly consultedOn, string reason, string diagnosis, decimal? weightKg, IEnumerable<Medication> medications, DateTime createdAtUtc, ConsultationCharge? charge)
         : base(id, petId, ownerId, provenance, createdAtUtc)
     {
+        Charge = charge;
         ConsultedOn = consultedOn;
         Reason = reason;
         Diagnosis = diagnosis;
@@ -108,6 +114,9 @@ public sealed class Consultation : HealthRecord
 
     public IReadOnlyList<Medication> Medications => medications;
 
+    /// <summary>Cobro registrado por el negocio; <c>null</c> si la consulta no se cobró.</summary>
+    public ConsultationCharge? Charge { get; }
+
     public static Consultation Create(Guid petId, Guid ownerId, RecordProvenance provenance, ConsultationDetails details, DateOnly today, DateTime nowUtc)
     {
         ArgumentNullException.ThrowIfNull(details);
@@ -119,7 +128,7 @@ public sealed class Consultation : HealthRecord
 
         return new Consultation(
             Guid.CreateVersion7(), petId, ownerId, provenance, today, details.Reason!.Trim(), details.Diagnosis!.Trim(), details.WeightKg,
-            (details.Medications ?? []).Select(Medication.From), nowUtc);
+            (details.Medications ?? []).Select(Medication.From), nowUtc, details.Charge is null ? null : ConsultationCharge.From(details.Charge));
     }
 
     /// <summary>Agrega un medicamento a la receta (pm-132). Lo hace la veterinaria autora; el dueño nunca modifica la receta.</summary>
@@ -135,8 +144,8 @@ public sealed class Consultation : HealthRecord
     }
 
     /// <summary>Rehidrata una consulta persistida. Interno: Infrastructure y pruebas.</summary>
-    internal static Consultation Restore(Guid id, Guid petId, Guid ownerId, RecordProvenance provenance, DateOnly consultedOn, string reason, string diagnosis, decimal? weightKg, IEnumerable<Medication> medications, DateTime createdAtUtc)
+    internal static Consultation Restore(Guid id, Guid petId, Guid ownerId, RecordProvenance provenance, DateOnly consultedOn, string reason, string diagnosis, decimal? weightKg, IEnumerable<Medication> medications, DateTime createdAtUtc, ConsultationCharge? charge = null)
         => provenance.Origin == RecordOrigin.Business && !string.IsNullOrWhiteSpace(reason) && !string.IsNullOrWhiteSpace(diagnosis)
-            ? new Consultation(id, petId, ownerId, provenance, consultedOn, reason, diagnosis, weightKg, medications, createdAtUtc)
+            ? new Consultation(id, petId, ownerId, provenance, consultedOn, reason, diagnosis, weightKg, medications, createdAtUtc, charge)
             : throw new DomainException("La consulta guardada no es válida.");
 }

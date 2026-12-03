@@ -50,6 +50,37 @@ internal sealed class ConsultationDocument : HealthRecordDocument
 
     [BsonElement("medications")]
     public List<MedicationDocument> Medications { get; set; } = [];
+
+    [BsonElement("charge")]
+    [BsonIgnoreIfNull]
+    public ChargeDocument? Charge { get; set; }
+}
+
+internal sealed class ChargeLineDocument
+{
+    [BsonElement("concept")]
+    public string Concept { get; set; } = string.Empty;
+
+    [BsonElement("kind")]
+    public int Kind { get; set; }
+
+    [BsonElement("unitPriceCents")]
+    public long UnitPriceCents { get; set; }
+
+    [BsonElement("quantity")]
+    public int Quantity { get; set; }
+}
+
+internal sealed class ChargeDocument
+{
+    [BsonElement("lines")]
+    public List<ChargeLineDocument> Lines { get; set; } = [];
+
+    [BsonElement("taxBasisPoints")]
+    public int TaxBasisPoints { get; set; }
+
+    [BsonElement("paymentMethod")]
+    public int PaymentMethod { get; set; }
 }
 
 [BsonIgnoreExtraElements]
@@ -211,11 +242,18 @@ internal static class VeterinaryMapping
             Diagnosis = c.Diagnosis,
             WeightKg = c.WeightKg,
             Medications = c.Medications.Select(m => new MedicationDocument { Name = m.Name, Dose = m.Dose, Frequency = m.Frequency, Duration = m.Duration, Instructions = m.Instructions }).ToList(),
+            Charge = c.Charge is null ? null : new ChargeDocument
+            {
+                TaxBasisPoints = c.Charge.TaxBasisPoints,
+                PaymentMethod = (int)c.Charge.PaymentMethod,
+                Lines = c.Charge.Lines.Select(l => new ChargeLineDocument { Concept = l.Concept, Kind = (int)l.Kind, UnitPriceCents = l.UnitPriceCents, Quantity = l.Quantity }).ToList(),
+            },
         }, c);
 
     public static Consultation ToDomain(ConsultationDocument d) => Consultation.Restore(
         d.Id, d.PetId, d.OwnerId, CarnetMapping.Provenance(d), CarnetMapping.Parse(d.ConsultedOn), d.Reason, d.Diagnosis, d.WeightKg,
-        d.Medications.Select(m => new Medication(m.Name, m.Dose, m.Frequency, m.Duration, m.Instructions)), AsUtc(d.CreatedAtUtc));
+        d.Medications.Select(m => new Medication(m.Name, m.Dose, m.Frequency, m.Duration, m.Instructions)), AsUtc(d.CreatedAtUtc),
+        d.Charge is null ? null : new ConsultationCharge([.. d.Charge.Lines.Select(l => new ChargeLine(l.Concept, (ChargeKind)l.Kind, l.UnitPriceCents, l.Quantity))], d.Charge.TaxBasisPoints, (PaymentMethod)d.Charge.PaymentMethod));
 
     public static FollowupDocument ToDocument(Followup f) => new()
     {

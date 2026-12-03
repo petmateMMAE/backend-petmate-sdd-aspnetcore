@@ -25,6 +25,34 @@ public sealed class VeterinaryDomainTests
         Assert.Null(Consultation.Create(Guid.NewGuid(), Guid.NewGuid(), Vet, new ConsultationDetails("X", "Y", null, null), Today, Now).WeightKg);
     }
 
+    private static ChargeDetails Charge(long price, int quantity, int? taxBasisPoints, string method = "Cash")
+        => new([new ChargeLineDetails(" Consulta ", "Service", price, quantity)], taxBasisPoints, method);
+
+    [Fact]
+    public void A_charge_is_calculated_by_the_server_with_tax_added_once_and_rounded_half_up()
+    {
+        var two = Consultation.Create(Guid.NewGuid(), Guid.NewGuid(), Vet, new ConsultationDetails("X", "Y", null, null, new ChargeDetails(
+            [new ChargeLineDetails("Consulta", "Service", 1000, 2), new ChargeLineDetails("Vacuna", "vaccine", 550, 1)], 1600, "transfer")), Today, Now).Charge!;
+        var half = Consultation.Create(Guid.NewGuid(), Guid.NewGuid(), Vet, new ConsultationDetails("X", "Y", null, null, Charge(1, 1, 5000)), Today, Now).Charge!;
+
+        Assert.Equal((2550L, 408L, 2958L, PaymentMethod.Transfer), (two.SubtotalCents, two.TaxCents, two.TotalCents, two.PaymentMethod));
+        Assert.Equal((1L, 1L, 2L), (half.SubtotalCents, half.TaxCents, half.TotalCents));
+        Assert.Equal("Consulta", Consultation.Create(Guid.NewGuid(), Guid.NewGuid(), Vet, new ConsultationDetails("X", "Y", null, null, Charge(0, 1, null)), Today, Now).Charge!.Lines[0].Concept);
+    }
+
+    [Fact]
+    public void An_invalid_charge_is_reported_and_a_consultation_without_charge_has_none()
+    {
+        Assert.Null(Consultation.Create(Guid.NewGuid(), Guid.NewGuid(), Vet, new ConsultationDetails("X", "Y", null, null), Today, Now).Charge);
+        Assert.Contains("charge", new ConsultationDetails("X", "Y", null, null, new ChargeDetails([], 0, "Cash")).InvalidFields());
+        Assert.Contains("charge", new ConsultationDetails("X", "Y", null, null, Charge(-1, 1, 0)).InvalidFields());
+        Assert.Contains("charge", new ConsultationDetails("X", "Y", null, null, Charge(100, 0, 0)).InvalidFields());
+        Assert.Contains("charge", new ConsultationDetails("X", "Y", null, null, Charge(100, 1, 10_001)).InvalidFields());
+        Assert.Contains("charge", new ConsultationDetails("X", "Y", null, null, Charge(100, 1, 0, "Card")).InvalidFields());
+        Assert.Contains("charge", new ConsultationDetails("X", "Y", null, null, new ChargeDetails([new ChargeLineDetails("A", "Otro", 1, 1)], 0, "Cash")).InvalidFields());
+        Assert.DoesNotContain("charge", new ConsultationDetails("X", "Y", null, null, Charge(100, 1, 1600)).InvalidFields());
+    }
+
     [Fact]
     public void A_consultation_needs_reason_and_diagnosis_a_valid_weight_and_cannot_come_from_the_owner()
     {
