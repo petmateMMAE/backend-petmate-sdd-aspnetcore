@@ -12,7 +12,7 @@ using PetMate.Application.Mediator;
 namespace PetMate.Api.Controllers;
 
 /// <summary>
-/// Eliminación de cuenta sin entrar a la app (pm-164, pm-178): el usuario pide el enlace con su correo y lo confirma desde el
+/// Eliminación de cuenta sin entrar a la app (pm-164, pm-165): el usuario pide el enlace con su correo y lo confirma desde el
 /// correo. Públicas, con el límite por IP de las rutas de autenticación y la cuota por correo del caso de uso.
 /// </summary>
 [ApiController]

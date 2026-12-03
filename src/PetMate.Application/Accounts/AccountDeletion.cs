@@ -172,7 +172,7 @@ public sealed class DeleteAccountCommandValidator : IRequestValidator<DeleteAcco
     }
 }
 
-// ---------- Eliminación por la web, sin iniciar sesión (pm-164, pm-178) ----------
+// ---------- Eliminación por la web, sin iniciar sesión (pm-164, pm-165) ----------
 
 /// <summary>
 /// Tokens de confirmación de eliminación (pm-164). Misma forma que los de restablecimiento (solo hash, un solo uso, 1 hora) pero en
@@ -247,7 +247,7 @@ public sealed class RequestAccountDeletionHandler(
 }
 
 /// <summary>
-/// pm-178: elimina la cuenta con el token del enlace, sin pedir contraseña (CA-01). El token se consume de forma atómica; uno
+/// pm-165: elimina la cuenta con el token del enlace, sin pedir contraseña (CA-01). El token se consume de forma atómica; uno
 /// usado, vencido o inexistente da el mismo error (CA-02). La eliminación revoca todas las sesiones (CA-03).
 /// </summary>
 public sealed class ConfirmAccountDeletionHandler(

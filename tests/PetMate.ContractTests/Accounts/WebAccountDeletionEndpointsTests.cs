@@ -6,7 +6,7 @@ using PetMate.ContractTests.Support;
 
 namespace PetMate.ContractTests.Accounts;
 
-/// <summary>Contrato HTTP de la eliminación de cuenta por la web (pm-164, pm-178): enlace por correo de un solo uso, sin contraseña.</summary>
+/// <summary>Contrato HTTP de la eliminación de cuenta por la web (pm-164, pm-165): enlace por correo de un solo uso, sin contraseña.</summary>
 [Collection(ApiEnvironmentGroup.Name)]
 public sealed class WebAccountDeletionEndpointsTests
 {
