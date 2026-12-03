@@ -71,9 +71,9 @@ foreach ($d in $dirs) {
     if ($tm.Success -and $tm.Groups[1].Value -eq 'Retrospectiva' -and $stm.Value -match 'Cerrado') { Fail "$t retrospectiva marcada como cerrada" }
   }
 }
-# El tope se sube a mano cada vez que se agrega una Task. Hoy la ultima es T195
-# (pm-177, evaluacion del asistente de IA).
-$expectedT = 1..195 | ForEach-Object { 'T{0:D3}' -f $_ }
+# El tope se sube a mano cada vez que se agrega una Task. Hoy la ultima es T196
+# (pm-178, verificacion de correo).
+$expectedT = 1..196 | ForEach-Object { 'T{0:D3}' -f $_ }
 foreach ($t in $expectedT) { if (-not $taskIds.ContainsKey($t)) { Fail "$t no existe" } }
 foreach ($t in $taskIds.Keys) { if ($expectedT -notcontains $t) { Fail "$t fuera del rango T001-$($expectedT[-1])" } }
 foreach ($k in $caCount.Keys) { for ($n = 1; $n -le $caCount[$k]; $n++) { $key = "$k#$('{0:D2}' -f $n)"; if (-not $caOwner.ContainsKey($key)) { Fail "pm-$k#CA-$('{0:D2}' -f $n) sin Task propietaria" } elseif ($caOwner[$key].Count -gt 1) { Fail "pm-$k#CA-$('{0:D2}' -f $n) con mas de una Task propietaria: $($caOwner[$key] -join ',')" } } }

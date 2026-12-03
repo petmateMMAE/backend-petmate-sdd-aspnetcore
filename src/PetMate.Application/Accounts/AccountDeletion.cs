@@ -23,6 +23,7 @@ public sealed class AccountEraser(
     ISessionRepository sessions,
     IPasswordResetRepository resets,
     IAccountDeletionTokenRepository deletionTokens,
+    IEmailVerificationRepository verifications,
     IAccessTokenService accessTokens,
     IPetRepository pets,
     IRequestHandler<DeleteMyPetCommand, bool> deletePet,
@@ -89,6 +90,7 @@ public sealed class AccountEraser(
         await assistantConsents.Delete(userId, cancellationToken).ConfigureAwait(false);
         await resets.DeleteByUser(userId, cancellationToken).ConfigureAwait(false);
         await deletionTokens.DeleteByUser(userId, cancellationToken).ConfigureAwait(false);
+        await verifications.DeleteByUser(userId, cancellationToken).ConfigureAwait(false);
         await sessions.DeleteAllForUser(userId, cancellationToken).ConfigureAwait(false);
         await users.Delete(userId, cancellationToken).ConfigureAwait(false);
     }

@@ -140,3 +140,23 @@ public sealed class MongoAccountDeletionTokenRepository : PetMate.Application.Ac
 
     public Task DeleteByUser(Guid userId, CancellationToken cancellationToken) => inner.DeleteByUser(userId, cancellationToken);
 }
+
+/// <summary>Códigos de verificación de correo (pm-178): misma mecánica que los de restablecimiento, en su propia colección.</summary>
+public sealed class MongoEmailVerificationRepository : IEmailVerificationRepository
+{
+    private readonly MongoPasswordResetRepository inner;
+
+    public MongoEmailVerificationRepository(IMongoDatabase database, MongoCollectionNames names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        inner = new MongoPasswordResetRepository(database, names.EmailVerifications);
+    }
+
+    public Task Add(PasswordResetToken token, CancellationToken cancellationToken) => inner.Add(token, cancellationToken);
+
+    public Task<Guid?> TryConsume(RefreshTokenHash tokenHash, DateTime nowUtc, CancellationToken cancellationToken) => inner.TryConsume(tokenHash, nowUtc, cancellationToken);
+
+    public Task InvalidateAllForUser(Guid userId, DateTime nowUtc, CancellationToken cancellationToken) => inner.InvalidateAllForUser(userId, nowUtc, cancellationToken);
+
+    public Task DeleteByUser(Guid userId, CancellationToken cancellationToken) => inner.DeleteByUser(userId, cancellationToken);
+}

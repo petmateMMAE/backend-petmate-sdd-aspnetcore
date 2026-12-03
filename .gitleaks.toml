@@ -31,4 +31,6 @@ paths = [
   # pruebas; no corresponde a ninguna cuenta real.
   '''tests/PetMate\.ContractTests/Accounts/AccountDeletionEndpointsTests\.cs''',
   '''tests/PetMate\.ContractTests/Accounts/WebAccountDeletionEndpointsTests\.cs''',
+  # pm-178: la misma constante ficticia en las pruebas de verificacion de correo; solo existe en el entorno aislado de pruebas.
+  '''tests/PetMate\.ContractTests/Authentication/EmailVerificationEndpointsTests\.cs''',
 ]

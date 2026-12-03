@@ -42,6 +42,8 @@ public sealed record MongoCollectionNames(string Prefix = "")
 
     public string Devices => Prefix + "devices";
 
+    public string EmailVerifications => Prefix + "email_verifications";
+
     public string AccountDeletionTokens => Prefix + "account_deletion_tokens";
 
     public string Reminders => Prefix + "reminders";

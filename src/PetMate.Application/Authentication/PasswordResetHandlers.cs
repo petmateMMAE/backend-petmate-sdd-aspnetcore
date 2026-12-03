@@ -18,6 +18,9 @@ public interface IEmailSender
 
     /// <summary>Envía el enlace para confirmar la eliminación de la cuenta (pm-164). Mismo contrato: nunca lanza y el token no se registra.</summary>
     Task<bool> SendAccountDeletion(string toEmail, string deletionToken, CancellationToken cancellationToken);
+
+    /// <summary>Envía el código de 6 dígitos para verificar el correo (pm-178). Mismo contrato: nunca lanza y el código no se registra.</summary>
+    Task<bool> SendVerification(string toEmail, string code, CancellationToken cancellationToken);
 }
 
 /// <summary>Persistencia de los tokens de restablecimiento (solo hashes).</summary>
