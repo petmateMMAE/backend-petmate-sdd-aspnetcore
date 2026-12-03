@@ -464,6 +464,8 @@ public class AuthFlowFactory : IsolatedApiFactory
 
     public FakeAssistantModel AssistantModel { get; } = new();
 
+    public PetMate.ContractTests.Moderation.FakeContentModerator Moderator { get; } = new();
+
     public InMemoryConversationRepository Conversations { get; }
 
     public InMemoryMessageRepository Messages { get; }
@@ -508,6 +510,8 @@ public class AuthFlowFactory : IsolatedApiFactory
             services.AddSingleton(AssistantSettings);
             services.RemoveAll<PetMate.Application.Assistant.IAssistantModel>();
             services.AddSingleton<PetMate.Application.Assistant.IAssistantModel>(AssistantModel);
+            services.RemoveAll<PetMate.Application.Moderation.IContentModerator>();
+            services.AddSingleton<PetMate.Application.Moderation.IContentModerator>(Moderator);
             services.RemoveAll<PetMate.Application.Reminders.IReminderRepository>();
             services.AddSingleton<PetMate.Application.Reminders.IReminderRepository>(Reminders);
             services.RemoveAll<PetMate.Application.Accounts.IAccountDeletionTokenRepository>();
