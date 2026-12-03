@@ -14,6 +14,9 @@ public enum ImageContainer
 
     /// <summary>Privado: fotos de mensajes del chat (pm-146). Comparte contenedor con las de mascotas, bajo el prefijo <c>chat/</c>.</summary>
     ChatPhotos = 3,
+
+    /// <summary>Solo para moderar: la imagen se revisa en memoria y nunca se guarda.</summary>
+    ModerationCheck = 4,
 }
 
 /// <summary>Imagen ya guardada. <see cref="PublicUrl"/> solo existe en los contenedores públicos.</summary>
@@ -79,11 +82,18 @@ public static class ImageRules
     /// <summary>Foto de un mensaje del chat: 1 MB (pm-146#CA-01).</summary>
     public const long MaxChatPhotoBytes = 1024 * 1024;
 
+    /// <summary>
+    /// Imagen a moderar: 4 MB, el máximo que acepta Azure AI Content Safety (<c>image:analyze</c>). Pedido original 10 MB;
+    /// por encima de 4 MB el proveedor responde 400, así que la app debe comprimir antes de enviar.
+    /// </summary>
+    public const long MaxModerationImageBytes = 4 * 1024 * 1024;
+
     /// <summary>Tamaño máximo del contenedor indicado.</summary>
     public static long MaxBytes(ImageContainer container) => container switch
     {
         ImageContainer.BusinessPhotos => MaxBusinessPhotoBytes,
         ImageContainer.ChatPhotos => MaxChatPhotoBytes,
+        ImageContainer.ModerationCheck => MaxModerationImageBytes,
         _ => MaxPetPhotoBytes,
     };
 
@@ -116,6 +126,25 @@ public static class ImageRules
         return null;
     }
 
+    /// <summary>GIF, BMP y TIFF: solo se aceptan para moderar (Azure los analiza); no se guardan nunca.</summary>
+    private static string? DetectOther(ReadOnlySpan<byte> header)
+    {
+        if (header.Length >= 4 && header[0] == 0x47 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x38)
+        {
+            return "image/gif";
+        }
+
+        if (header.Length >= 2 && header[0] == 0x42 && header[1] == 0x4D)
+        {
+            return "image/bmp";
+        }
+
+        return header.Length >= 4 && ((header[0] == 0x49 && header[1] == 0x49 && header[2] == 0x2A && header[3] == 0x00)
+            || (header[0] == 0x4D && header[1] == 0x4D && header[2] == 0x00 && header[3] == 0x2A))
+            ? "image/tiff"
+            : null;
+    }
+
     /// <summary>Extensión que decide el servidor a partir del tipo detectado; nunca la del nombre que subió el cliente.</summary>
     public static string ExtensionFor(string contentType) => contentType switch
     {
@@ -138,7 +167,7 @@ public static class ImageRules
             return ImageRejection.TooLarge;
         }
 
-        contentType = Detect(header);
+        contentType = Detect(header) ?? (container == ImageContainer.ModerationCheck ? DetectOther(header) : null);
         return contentType is null ? ImageRejection.UnsupportedType : ImageRejection.None;
     }
 }

@@ -139,6 +139,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddRequestValidator<PetMate.Application.Assistant.AskAssistantCommand, PetMate.Application.Assistant.AskAssistantCommandValidator>();
         services.AddRequestHandler<PetMate.Application.Moderation.CheckTextCommand, PetMate.Application.Moderation.ModerationStatus, PetMate.Application.Moderation.CheckTextHandler>();
         services.AddRequestValidator<PetMate.Application.Moderation.CheckTextCommand, PetMate.Application.Moderation.CheckTextCommandValidator>();
+        services.AddRequestHandler<PetMate.Application.Moderation.CheckImageCommand, PetMate.Application.Moderation.ModerationStatus, PetMate.Application.Moderation.CheckImageHandler>();
         services.AddRequestHandler<GetNearbyBusinessesQuery, PagedResult<NearbyBusinessItem>, GetNearbyBusinessesHandler>();
         services.AddRequestValidator<GetNearbyBusinessesQuery, GetNearbyBusinessesQueryValidator>();
         services.AddRequestHandler<GetPublicBusinessQuery, PublicBusinessProfile?, GetPublicBusinessHandler>();

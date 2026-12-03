@@ -28,10 +28,13 @@ public sealed class DisabledContentModerator : IContentModerator
 {
     public Task<bool> IsTextAcceptable(string text, CancellationToken cancellationToken)
         => throw new ModerationUnavailableException();
+
+    public Task<bool> IsImageAcceptable(ReadOnlyMemory<byte> image, CancellationToken cancellationToken)
+        => throw new ModerationUnavailableException();
 }
 
 /// <summary>
-/// Azure AI Content Safety (<c>text:analyze</c>). Rechaza si alguna categoría llega a severidad media (4 en la escala de 4 niveles).
+/// Azure AI Content Safety (<c>text:analyze</c> e <c>image:analyze</c>). Rechaza si alguna categoría llega a severidad media (4 en la escala de 4 niveles).
 /// Registra solo el código de estado: nunca el texto, el cuerpo de la respuesta ni la clave.
 /// </summary>
 public sealed partial class AzureContentSafetyModerator(HttpClient client, ModerationOptions options, ILogger<AzureContentSafetyModerator> logger) : IContentModerator
@@ -39,16 +42,26 @@ public sealed partial class AzureContentSafetyModerator(HttpClient client, Moder
     // shortcut: umbral fijo (Q-02 sin definir); subir o bajar al decidir las categorías con el equipo.
     private const int RejectFromSeverity = 4;
 
-    public async Task<bool> IsTextAcceptable(string text, CancellationToken cancellationToken)
+    public Task<bool> IsTextAcceptable(string text, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(text);
+        return Analyze("contentsafety/text:analyze?api-version=2024-09-01", new { text, outputType = "FourSeverityLevels" }, cancellationToken);
+    }
+
+    public Task<bool> IsImageAcceptable(ReadOnlyMemory<byte> image, CancellationToken cancellationToken)
+        => Analyze(
+            "contentsafety/image:analyze?api-version=2024-09-01",
+            new { image = new { content = Convert.ToBase64String(image.Span) }, outputType = "FourSeverityLevels" },
+            cancellationToken);
+
+    private async Task<bool> Analyze(string path, object body, CancellationToken cancellationToken)
+    {
         var status = 0;
         try
         {
-            var url = new Uri(options.Endpoint, "contentsafety/text:analyze?api-version=2024-09-01");
-            using var request = new HttpRequestMessage(HttpMethod.Post, url)
+            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(options.Endpoint, path))
             {
-                Content = JsonContent.Create(new { text, outputType = "FourSeverityLevels" }),
+                Content = JsonContent.Create(body),
             };
             request.Headers.Add("Ocp-Apim-Subscription-Key", options.ApiKey);
             using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);

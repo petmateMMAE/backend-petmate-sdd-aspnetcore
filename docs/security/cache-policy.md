@@ -28,7 +28,7 @@
 | `POST /access-grants/create`, `POST /scans/resolve` | Privado/sensible | No | — | Autorizaciones y fichas de mascotas: datos del propietario y de la mascota |
 | `/consultations/*`, `/history/*`, `/followups/*`, `/messages/*`, `/conversations/*`, `GET /scans/get-attended` | Sensible/personal | **Nunca** | — | Datos clínicos y conversaciones privadas |
 | `GET/PUT /assistant-consent/*`, `POST /assistant/ask` | Sensible/personal | **Nunca** | — | Consentimiento, preguntas, respuestas y datos clínicos de la mascota; `assistant/ask` responde con `Cache-Control: no-store` (pm-176) |
-| `POST /moderation/check-text` | Sensible/personal | **Nunca** | — | Recibe texto escrito por el usuario; no se guarda ni se cachea y responde con `Cache-Control: no-store` |
+| `POST /moderation/check-text`, `POST /moderation/check-image` | Sensible/personal | **Nunca** | — | Reciben texto o imágenes del usuario; no se guardan ni se cachean y responden con `Cache-Control: no-store` |
 | Cualquier escritura con cabecera `Idempotency-Key` | Técnico | **Solo una marca** | 1 hora | `IdempotencyKeyMiddleware` guarda un hash opaco (usuario+método+ruta+clave) con valor `1` tras una respuesta 2xx; nunca el cuerpo de la respuesta ni datos personales. Un repetido responde 200 «Operación ya procesada.» sin ejecutar de nuevo. |
 
 **Resultado actual: solo las lecturas públicas de negocios usan la caché** (pm-121, ampliación de pm-051); ningún dato personal, clínico ni de autenticación se cachea. Un endpoint nuevo cacheable (p. ej. catálogos) necesita una fila aquí, su clase, TTL justificado y la prueba `CachePolicyTests` actualizada.
