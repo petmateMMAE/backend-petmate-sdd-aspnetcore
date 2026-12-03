@@ -73,7 +73,15 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<PetMate.Application.Assistant.IAssistantConsentRepository, MongoAssistantConsentRepository>();
 
         // Correo transaccional (pm-088): sin las tres variables no se envía nada (adaptador deshabilitado).
-        if (EmailOptions.TryRead(name => configuration[name]) is { } emailOptions)
+        if (PetMate.Infrastructure.Mail.AcsEmailOptions.TryRead(name => configuration[name]) is { } acsOptions)
+        {
+            services.AddSingleton<IEmailSender>(provider => new PetMate.Infrastructure.Mail.AcsEmailSender(
+                new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromSeconds(10) },
+                acsOptions,
+                TimeProvider.System,
+                provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PetMate.Infrastructure.Mail.AcsEmailSender>>()));
+        }
+        else if (EmailOptions.TryRead(name => configuration[name]) is { } emailOptions)
         {
             services.AddSingleton(emailOptions);
             services.AddSingleton<IEmailSender>(provider => new ResendEmailSender(
