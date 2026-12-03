@@ -55,6 +55,34 @@ public sealed class VeterinaryEndpointsTests
     [Trait("Endpoint", "consultations-create")]
     [Trait("Endpoint", "consultations-get-by-id")]
     [Fact]
+    public async Task A_consultation_with_a_charge_returns_server_totals_to_the_vet_and_the_owner_and_rejects_a_bad_charge()
+    {
+        var s = await Arrange();
+        using var factory = s.Factory;
+        using var owner = s.Owner;
+        using var vet = s.Vet;
+        const string Charge = "\"charge\":{\"lines\":[{\"concept\":\"Consulta\",\"kind\":\"Service\",\"unitPriceCents\":1000,\"quantity\":2},{\"concept\":\"Vacuna\",\"kind\":\"Vaccine\",\"unitPriceCents\":550,\"quantity\":1}],\"taxBasisPoints\":1600,\"paymentMethod\":\"Cash\"}";
+
+        using var created = await Send(vet, HttpMethod.Post, "consultations/create", $"{{\"petId\":\"{s.PetId}\",\"reason\":\"Vómito\",\"diagnosis\":\"Gastritis\",{Charge}}}");
+        using var createdDoc = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
+        var id = createdDoc.RootElement.GetProperty("data").GetProperty("id").GetString();
+        using var detail = await Send(owner, HttpMethod.Get, $"consultations/get-by-id/{id}");
+        using var detailDoc = JsonDocument.Parse(await detail.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        foreach (var charge in new[] { createdDoc, detailDoc }.Select(d => d.RootElement.GetProperty("data").GetProperty("charge")))
+        {
+            Assert.Equal((2550, 408, 2958, "Cash"), (charge.GetProperty("subtotalCents").GetInt64(), charge.GetProperty("taxCents").GetInt64(), charge.GetProperty("totalCents").GetInt64(), charge.GetProperty("paymentMethod").GetString()));
+            Assert.Equal(2, charge.GetProperty("lines").GetArrayLength());
+        }
+
+        using var invalid = await Send(vet, HttpMethod.Post, "consultations/create", $"{{\"petId\":\"{s.PetId}\",\"reason\":\"X\",\"diagnosis\":\"Y\",\"charge\":{{\"lines\":[],\"paymentMethod\":\"Card\"}}}}");
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+    }
+
+    [Trait("Endpoint", "consultations-create")]
+    [Trait("Endpoint", "consultations-get-by-id")]
+    [Fact]
     public async Task A_veterinary_with_a_grant_records_a_consultation_with_a_prescription_that_the_owner_reads_but_cannot_change()
     {
         var s = await Arrange();

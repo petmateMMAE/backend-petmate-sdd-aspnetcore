@@ -58,14 +58,26 @@ internal static class AccessGate
     }
 }
 
+public sealed record ChargeLineResult(string Concept, string Kind, long UnitPriceCents, int Quantity, long TotalCents);
+
+public sealed record ChargeResult(IReadOnlyList<ChargeLineResult> Lines, int TaxBasisPoints, string PaymentMethod, long SubtotalCents, long TaxCents, long TotalCents)
+{
+    public static ChargeResult? From(ConsultationCharge? c)
+        => c is null
+            ? null
+            : new(
+                [.. c.Lines.Select(l => new ChargeLineResult(l.Concept, l.Kind.ToString(), l.UnitPriceCents, l.Quantity, l.TotalCents))],
+                c.TaxBasisPoints, c.PaymentMethod.ToString(), c.SubtotalCents, c.TaxCents, c.TotalCents);
+}
+
 public sealed record MedicationResult(string Name, string Dose, string Frequency, string Duration, string? Instructions);
 
-public sealed record ConsultationResult(Guid Id, Guid PetId, DateOnly ConsultedOn, RecordOriginResult Origin, string Reason, string Diagnosis, decimal? WeightKg, IReadOnlyList<MedicationResult> Medications, DateTime CreatedAtUtc)
+public sealed record ConsultationResult(Guid Id, Guid PetId, DateOnly ConsultedOn, RecordOriginResult Origin, string Reason, string Diagnosis, decimal? WeightKg, IReadOnlyList<MedicationResult> Medications, DateTime CreatedAtUtc, ChargeResult? Charge = null)
 {
     public static ConsultationResult From(Consultation c)
     {
         ArgumentNullException.ThrowIfNull(c);
-        return new(c.Id, c.PetId, c.ConsultedOn, RecordOriginResult.From(c.Provenance), c.Reason, c.Diagnosis, c.WeightKg, c.Medications.Select(m => new MedicationResult(m.Name, m.Dose, m.Frequency, m.Duration, m.Instructions)).ToArray(), c.CreatedAtUtc);
+        return new(c.Id, c.PetId, c.ConsultedOn, RecordOriginResult.From(c.Provenance), c.Reason, c.Diagnosis, c.WeightKg, c.Medications.Select(m => new MedicationResult(m.Name, m.Dose, m.Frequency, m.Duration, m.Instructions)).ToArray(), c.CreatedAtUtc, ChargeResult.From(c.Charge));
     }
 }
 
