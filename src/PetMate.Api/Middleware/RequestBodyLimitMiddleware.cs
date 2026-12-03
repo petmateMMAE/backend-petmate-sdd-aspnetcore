@@ -19,13 +19,19 @@ public sealed class RequestBodyLimitMiddleware(RequestDelegate next)
     /// </summary>
     public const long MaxImageBodyBytes = (2 * 1024 * 1024) + (64 * 1024);
 
+    /// <summary>Moderación de imagen: 4 MB de imagen (tope de Azure) más el envoltorio multipart.</summary>
+    public const long MaxModerationBodyBytes = (4 * 1024 * 1024) + (64 * 1024);
+
     private const string UploadPhotoSegment = "/upload-photo";
+    private const string CheckImageSegment = "/moderation/check-image";
 
     public async Task InvokeAsync(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var limit = IsImageUpload(context.Request.Path) ? MaxImageBodyBytes : MaxRequestBodyBytes;
+        var limit = IsCheckImage(context.Request.Path)
+            ? MaxModerationBodyBytes
+            : IsImageUpload(context.Request.Path) ? MaxImageBodyBytes : MaxRequestBodyBytes;
         if (context.Request.ContentLength > limit)
         {
             await ApiResponseFactory.WriteAsync<object?>(
@@ -44,6 +50,9 @@ public sealed class RequestBodyLimitMiddleware(RequestDelegate next)
 
         await next(context);
     }
+
+    private static bool IsCheckImage(PathString path)
+        => path.HasValue && path.Value.Contains(CheckImageSegment, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsImageUpload(PathString path)
         => path.HasValue && path.Value.Contains(UploadPhotoSegment, StringComparison.OrdinalIgnoreCase);

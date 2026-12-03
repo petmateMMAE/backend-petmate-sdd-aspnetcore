@@ -13,7 +13,15 @@ public sealed class FakeContentModerator : IContentModerator
 {
     public List<string> Calls { get; } = [];
 
+    public List<int> ImageCalls { get; } = [];
+
     public bool Fail { get; set; }
+
+    public Task<bool> IsImageAcceptable(ReadOnlyMemory<byte> image, CancellationToken cancellationToken)
+    {
+        ImageCalls.Add(image.Length);
+        return Fail ? throw new ModerationUnavailableException() : Task.FromResult(image.Span.IndexOf("PROHIBIDO"u8) < 0);
+    }
 
     public Task<bool> IsTextAcceptable(string text, CancellationToken cancellationToken)
     {
@@ -88,6 +96,89 @@ public sealed class ModerationEndpointsTests
         using var response = await Post(client, "{\"text\":\"hola\"}");
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
+
+    [Trait("Endpoint", "moderation-check-image")]
+    [Theory]
+    [InlineData("png", true)]
+    [InlineData("gif", true)]
+    [InlineData("bmp", true)]
+    [InlineData("tiff", true)]
+    [InlineData("png-prohibido", false)]
+    public async Task Check_image_accepts_any_image_format_and_returns_only_approved(string kind, bool approved)
+    {
+        using var factory = new AuthFlowFactory();
+        var client = await Login(factory);
+
+        using var response = await PostImage(client, ImageBytes(kind));
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl!.NoStore);
+        var data = document.RootElement.GetProperty("data");
+        Assert.Equal(["approved"], data.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(approved, data.GetProperty("approved").GetBoolean());
+    }
+
+    [Trait("Endpoint", "moderation-check-image")]
+    [Fact]
+    public async Task Check_image_rejects_non_images_and_oversized_files_without_calling_the_moderator()
+    {
+        using var factory = new AuthFlowFactory();
+        var client = await Login(factory);
+
+        using var text = await PostImage(client, "%PDF-1.4 no soy una imagen"u8.ToArray());
+        using var big = await PostImage(client, [.. ImageBytes("png"), .. new byte[(4 * 1024 * 1024) + 1]]);
+        using var empty = await client.PostAsync(new Uri(ImageRoute, UriKind.Relative), new MultipartFormDataContent("limite-de-prueba"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, text.StatusCode);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, big.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
+        Assert.Empty(factory.Moderator.ImageCalls);
+    }
+
+    [Trait("Endpoint", "moderation-check-image")]
+    [Fact]
+    public async Task Check_image_requires_authentication()
+    {
+        using var factory = new AuthFlowFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await PostImage(client, ImageBytes("png"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Empty(factory.Moderator.ImageCalls);
+    }
+
+    [Trait("Endpoint", "moderation-check-image")]
+    [Fact]
+    public async Task Check_image_returns_503_when_the_moderator_is_unavailable()
+    {
+        using var factory = new AuthFlowFactory();
+        var client = await Login(factory);
+        factory.Moderator.Fail = true;
+
+        using var response = await PostImage(client, ImageBytes("png"));
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
+
+    private const string ImageRoute = "/api/v1/moderation/check-image";
+
+    private static byte[] ImageBytes(string kind) => kind switch
+    {
+        "gif" => "GIF89a....."u8.ToArray(),
+        "bmp" => "BM........."u8.ToArray(),
+        "tiff" => [0x49, 0x49, 0x2A, 0x00, 1, 2, 3, 4],
+        "png-prohibido" => [.. ImageBytes("png"), .. "PROHIBIDO"u8.ToArray()],
+        _ => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4],
+    };
+
+    private static async Task<HttpResponseMessage> PostImage(HttpClient client, byte[] bytes)
+    {
+        using var content = new MultipartFormDataContent("limite-de-prueba");
+        content.Add(new ByteArrayContent(bytes), "file", "foto.bin");
+        return await client.PostAsync(new Uri(ImageRoute, UriKind.Relative), content);
     }
 
     private static async Task<HttpResponseMessage> Post(HttpClient client, string body)
