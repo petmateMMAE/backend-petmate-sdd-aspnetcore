@@ -253,6 +253,8 @@ public sealed record ListAllergiesQuery(Guid OwnerId, Guid PetId, int? Page, int
 
 public sealed record UpdateAllergyCommand(Guid OwnerId, Guid AllergyId, AllergyDetails Details) : ICommand<CarnetResult<AllergyResult>>;
 
+public sealed record DeleteAllergyCommand(Guid OwnerId, Guid AllergyId) : ICommand<CarnetStatus>;
+
 public sealed class CreateAllergyHandler(IPetRepository pets, IAllergyRepository allergies, TimeProvider timeProvider)
     : IRequestHandler<CreateAllergyCommand, CarnetResult<AllergyResult>>
 {
@@ -301,6 +303,15 @@ public sealed class UpdateAllergyHandler(IAllergyRepository allergies, TimeProvi
         return await allergies.UpdateOwned(allergy, cancellationToken).ConfigureAwait(false)
             ? CarnetResult.Ok(AllergyResult.From(allergy))
             : CarnetResult.Failed<AllergyResult>(CarnetStatus.NotFound);
+    }
+}
+
+public sealed class DeleteAllergyHandler(IAllergyRepository allergies) : IRequestHandler<DeleteAllergyCommand, CarnetStatus>
+{
+    public Task<CarnetStatus> Handle(DeleteAllergyCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return CarnetFlow.DeleteOwn(allergies, request.OwnerId, request.AllergyId, cancellationToken);
     }
 }
 

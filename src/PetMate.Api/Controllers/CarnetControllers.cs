@@ -292,6 +292,22 @@ public sealed class AllergiesController(ISender sender) : CarnetControllerBase(s
             : Fail(result.Status);
     }
 
+    [HttpDelete("delete/{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<ObjectResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        if (!TryGetOwnerId(out var ownerId))
+        {
+            return Status(StatusCodes.Status401Unauthorized);
+        }
+
+        var status = await Sender.Send(new DeleteAllergyCommand(ownerId, id), cancellationToken);
+        return status == CarnetStatus.Ok ? ApiResponseFactory.Create<object?>(StatusCodes.Status200OK, "Registro eliminado correctamente.", null) : Fail(status);
+    }
+
     private static AllergyResponse ToResponse(AllergyResult a)
         => new(a.Id, a.PetId, a.Name, a.Kind.ToString(), a.Notes, a.Status.ToString(), ToResponse(a.Origin), a.CreatedAtUtc, a.UpdatedAtUtc);
 }
