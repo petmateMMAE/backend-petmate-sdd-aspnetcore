@@ -8,7 +8,7 @@ La cuenta autenticada puede confirmar que su correo es suyo con un código de 6 
 
 ## 2. Dependencias
 
-- [pm-088](../pm-088-forgot-password-email/spec.md) — envío de correos transaccionales (`IEmailSender`)
+- [pm-088](../pm-088-transactional-email-adapter/spec.md) — envío de correos transaccionales (`IEmailSender`)
 
 ## 3. Origen
 
