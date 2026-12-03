@@ -137,6 +137,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddRequestHandler<PetMate.Application.Assistant.GetPetAssistantContextQuery, PetMate.Application.Assistant.PetAssistantContext?, PetMate.Application.Assistant.GetPetAssistantContextHandler>();
         services.AddRequestHandler<PetMate.Application.Assistant.AskAssistantCommand, PetMate.Application.Assistant.AssistantAnswer, PetMate.Application.Assistant.AskAssistantHandler>();
         services.AddRequestValidator<PetMate.Application.Assistant.AskAssistantCommand, PetMate.Application.Assistant.AskAssistantCommandValidator>();
+        services.AddRequestHandler<PetMate.Application.Moderation.CheckTextCommand, PetMate.Application.Moderation.ModerationStatus, PetMate.Application.Moderation.CheckTextHandler>();
+        services.AddRequestValidator<PetMate.Application.Moderation.CheckTextCommand, PetMate.Application.Moderation.CheckTextCommandValidator>();
         services.AddRequestHandler<GetNearbyBusinessesQuery, PagedResult<NearbyBusinessItem>, GetNearbyBusinessesHandler>();
         services.AddRequestValidator<GetNearbyBusinessesQuery, GetNearbyBusinessesQueryValidator>();
         services.AddRequestHandler<GetPublicBusinessQuery, PublicBusinessProfile?, GetPublicBusinessHandler>();
@@ -185,6 +187,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddRequestHandler<CreateAllergyCommand, CarnetResult<AllergyResult>, CreateAllergyHandler>();
         services.AddRequestHandler<ListAllergiesQuery, CarnetResult<PagedResult<AllergyResult>>, ListAllergiesHandler>();
         services.AddRequestHandler<UpdateAllergyCommand, CarnetResult<AllergyResult>, UpdateAllergyHandler>();
+        services.AddRequestHandler<DeleteAllergyCommand, CarnetStatus, DeleteAllergyHandler>();
         services.AddRequestValidator<CreateAllergyCommand, CreateAllergyCommandValidator>();
         services.AddRequestValidator<UpdateAllergyCommand, UpdateAllergyCommandValidator>();
         services.AddRequestValidator<ListAllergiesQuery, ListAllergiesQueryValidator>();
