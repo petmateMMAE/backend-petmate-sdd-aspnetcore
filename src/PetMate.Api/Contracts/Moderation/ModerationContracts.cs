@@ -11,3 +11,6 @@ public sealed record CheckTextRequest(string? Text)
 
 /// <summary>Solo sí o no: sin categorías, puntajes ni proveedor (G-05).</summary>
 public sealed record CheckTextResponse(bool Approved);
+
+/// <summary>Solo sí o no, igual que el texto.</summary>
+public sealed record CheckImageResponse(bool Approved);

@@ -42,6 +42,25 @@ public sealed class AzureContentSafetyModeratorTests
         Assert.Contains("\"text\":\"hola\"", provider.Body, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Image_is_sent_as_base64_to_image_analyze_and_rejected_from_medium_severity()
+    {
+        var provider = new Provider(HttpStatusCode.OK, """{"categoriesAnalysis":[{"category":"Sexual","severity":4}]}""");
+
+        var result = await Moderator(provider).IsImageAcceptable(new byte[] { 1, 2, 3 }, CancellationToken.None);
+
+        Assert.False(result);
+        Assert.Equal("https://cs.example.com/contentsafety/image:analyze?api-version=2024-09-01", provider.Request!.RequestUri!.ToString());
+        Assert.Contains("\"content\":\"AQID\"", provider.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Image_provider_failure_is_reported_as_unavailable()
+    {
+        await Assert.ThrowsAsync<ModerationUnavailableException>(
+            () => Moderator(new Provider(HttpStatusCode.BadRequest, "{}")).IsImageAcceptable(new byte[] { 1 }, CancellationToken.None));
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.InternalServerError, "")]
     [InlineData(HttpStatusCode.TooManyRequests, "{}")]
