@@ -1,7 +1,20 @@
 namespace PetMate.Application.Push;
 
-/// <summary>Contenido de un aviso push. El título y el texto nombran a la mascota y al registro (pm-155#CA-04).</summary>
-public sealed record PushMessage(string Title, string Body);
+/// <summary>
+/// Contenido de un aviso push. El título y el texto nombran a la mascota y al registro (pm-155#CA-04).
+/// <paramref name="Data"/> son solo claves técnicas para que la app abra el destino (<c>category</c>, <c>targetId</c>, <c>eventKey</c>):
+/// nunca texto clínico ni de personas.
+/// </summary>
+public sealed record PushMessage(string Title, string Body, IReadOnlyDictionary<string, string>? Data = null)
+{
+    /// <summary>Datos de destino para la app: categoría (<c>health</c>, <c>followup</c>, <c>chat</c>), id a abrir y clave de deduplicación.</summary>
+    public static IReadOnlyDictionary<string, string> Target(string category, Guid targetId, string eventKey) => new Dictionary<string, string>
+    {
+        ["category"] = category,
+        ["targetId"] = targetId.ToString(),
+        ["eventKey"] = eventKey,
+    };
+}
 
 /// <summary>Resultado de enviar un aviso a un dispositivo. Ningún valor es una excepción: un fallo del proveedor no rompe el flujo que originó el aviso.</summary>
 public enum PushResult
