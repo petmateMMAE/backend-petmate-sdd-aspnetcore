@@ -26,12 +26,23 @@ public sealed record MedicationResponse(string Name, string Dose, string Frequen
 
 /// <summary>Consulta: <c>reason</c> y <c>diagnosis</c> obligatorios, <c>weightKg</c> opcional y receta con hasta 10 medicamentos.</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record CreateConsultationRequest(Guid? PetId, string? Reason, string? Diagnosis, decimal? WeightKg, List<MedicationRequest>? Medications);
+public sealed record CreateConsultationRequest(Guid? PetId, string? Reason, string? Diagnosis, decimal? WeightKg, List<MedicationRequest>? Medications, ChargeRequest? Charge = null);
+
+/// <summary>Cobro registrado (sin pasarela): renglones en centavos, tasa en puntos base y forma de pago <c>Cash</c> o <c>Transfer</c>.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record ChargeRequest(List<ChargeLineRequest>? Lines, int? TaxBasisPoints, string? PaymentMethod);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record ChargeLineRequest(string? Concept, string? Kind, long? UnitPriceCents, int? Quantity);
+
+public sealed record ChargeLineResponse(string Concept, string Kind, long UnitPriceCents, int Quantity, long TotalCents);
+
+public sealed record ChargeResponse(List<ChargeLineResponse> Lines, int TaxBasisPoints, string PaymentMethod, long SubtotalCents, long TaxCents, long TotalCents);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record AddMedicationRequest(Guid? ConsultationId, string? Name, string? Dose, string? Frequency, string? Duration, string? Instructions);
 
-public sealed record ConsultationResponse(Guid Id, Guid PetId, DateOnly ConsultedOn, RecordOriginResponse Origin, string Reason, string Diagnosis, decimal? WeightKg, List<MedicationResponse> Medications, DateTime CreatedAt);
+public sealed record ConsultationResponse(Guid Id, Guid PetId, DateOnly ConsultedOn, RecordOriginResponse Origin, string Reason, string Diagnosis, decimal? WeightKg, List<MedicationResponse> Medications, DateTime CreatedAt, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ChargeResponse? Charge = null);
 
 public sealed record ConsultationSummaryResponse(Guid Id, DateOnly ConsultedOn, string? BusinessName, string Reason, string Diagnosis);
 
@@ -100,7 +111,8 @@ public abstract class VeterinaryControllerBase(ISender sender) : BusinessControl
         => new(f.Id, f.ConsultationId, f.PetId, f.PetName, f.Status.ToString(), f.NextReviewOn, f.IsOverdue, f.Notes.Select(n => new FollowupNoteResponse(n.AtUtc, n.Text)).ToList(), f.ConversationId, f.CreatedAtUtc, f.UpdatedAtUtc);
 
     protected static ConsultationResponse ToResponse(ConsultationResult c)
-        => new(c.Id, c.PetId, c.ConsultedOn, ToResponse(c.Origin), c.Reason, c.Diagnosis, c.WeightKg, c.Medications.Select(m => new MedicationResponse(m.Name, m.Dose, m.Frequency, m.Duration, m.Instructions)).ToList(), c.CreatedAtUtc);
+        => new(c.Id, c.PetId, c.ConsultedOn, ToResponse(c.Origin), c.Reason, c.Diagnosis, c.WeightKg, c.Medications.Select(m => new MedicationResponse(m.Name, m.Dose, m.Frequency, m.Duration, m.Instructions)).ToList(), c.CreatedAtUtc,
+            c.Charge is null ? null : new ChargeResponse([.. c.Charge.Lines.Select(l => new ChargeLineResponse(l.Concept, l.Kind, l.UnitPriceCents, l.Quantity, l.TotalCents))], c.Charge.TaxBasisPoints, c.Charge.PaymentMethod, c.Charge.SubtotalCents, c.Charge.TaxCents, c.Charge.TotalCents));
 
     protected static ConversationSummaryResponse ToResponse(ConversationSummary c)
         => new(c.Id, c.FollowupId, c.IsClosed, c.LastMessage is null ? null : ToResponse(c.LastMessage), c.UnreadCount, c.UpdatedAtUtc);
@@ -125,7 +137,10 @@ public sealed class ConsultationsController(ISender sender) : VeterinaryControll
         }
 
         var medications = (request.Medications ?? []).Select(m => new MedicationDetails(m?.Name, m?.Dose, m?.Frequency, m?.Duration, m?.Instructions)).ToArray();
-        var details = new ConsultationDetails(request.Reason, request.Diagnosis, request.WeightKg, medications);
+        var charge = request.Charge is null
+            ? null
+            : new ChargeDetails([.. (request.Charge.Lines ?? []).Select(l => new ChargeLineDetails(l?.Concept, l?.Kind, l?.UnitPriceCents, l?.Quantity))], request.Charge.TaxBasisPoints, request.Charge.PaymentMethod);
+        var details = new ConsultationDetails(request.Reason, request.Diagnosis, request.WeightKg, medications, charge);
         var result = await Sender.Send(new CreateConsultationCommand(accountId, request.PetId ?? Guid.Empty, details), cancellationToken);
         return result.Status == AccessStatus.Ok ? ApiResponseFactory.Create(StatusCodes.Status201Created, "Consulta registrada correctamente.", ToResponse(result.Value!)) : FailAccess(result.Status);
     }
