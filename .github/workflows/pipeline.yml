@@ -307,6 +307,7 @@ jobs:
           - assistant-consent-get
           - assistant-consent-update
           - assistant-ask
+          - moderation-check-text
           - health-live
           - health-ready
           - technical-mediator-probe

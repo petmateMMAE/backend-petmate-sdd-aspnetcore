@@ -37,6 +37,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<IdempotencyKeyMiddleware>();
 app.UseRateLimiter();
 
 if (app.Environment.IsProduction() && string.IsNullOrWhiteSpace(app.Configuration["TRUSTED_PROXIES"]))

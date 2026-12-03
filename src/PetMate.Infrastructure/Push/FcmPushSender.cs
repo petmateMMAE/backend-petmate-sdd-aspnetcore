@@ -91,7 +91,7 @@ public sealed partial class FcmPushSender(HttpClient client, FcmOptions options,
             var url = $"https://fcm.googleapis.com/v1/projects/{Uri.EscapeDataString(options.ProjectId)}/messages:send";
             using var request = new HttpRequestMessage(HttpMethod.Post, url)
             {
-                Content = JsonContent.Create(new FcmEnvelope(new FcmMessage(deviceToken, new FcmNotification(message.Title, message.Body)))),
+                Content = JsonContent.Create(new FcmEnvelope(new FcmMessage(deviceToken, new FcmNotification(message.Title, message.Body), message.Data))),
             };
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
             using var response = await client.SendAsync(request, timeout.Token).ConfigureAwait(false);
@@ -204,7 +204,8 @@ public sealed partial class FcmPushSender(HttpClient client, FcmOptions options,
 
     private sealed record FcmMessage(
         [property: JsonPropertyName("token")] string Token,
-        [property: JsonPropertyName("notification")] FcmNotification Notification);
+        [property: JsonPropertyName("notification")] FcmNotification Notification,
+        [property: JsonPropertyName("data"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Data);
 
     private sealed record FcmNotification(
         [property: JsonPropertyName("title")] string Title,

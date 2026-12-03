@@ -11,6 +11,8 @@ public sealed class CachePolicyTests
         "src/PetMate.Application/Caching/ICacheStore.cs",
         "src/PetMate.Infrastructure/Redis/RedisCacheStore.cs",
         "src/PetMate.Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs",
+        // Idempotency-Key: solo una marca de procesado, sin cuerpos ni datos personales (docs/security/cache-policy.md).
+        "src/PetMate.Api/Middleware/IdempotencyKeyMiddleware.cs",
         // pm-121: única excepción documentada, solo para datos públicos de negocios.
         "src/PetMate.Application/Businesses/PublicBusinessUseCases.cs",
     ];

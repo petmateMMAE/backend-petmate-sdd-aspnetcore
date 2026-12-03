@@ -245,7 +245,8 @@ public sealed class ReminderDispatcher(
         };
         var message = new PushMessage(
             $"{pet.Name}: {what}",
-            string.Create(CultureInfo.InvariantCulture, $"{reminder.Title}: {reminder.DueOn:dd/MM/yyyy}"));
+            string.Create(CultureInfo.InvariantCulture, $"{reminder.Title}: {reminder.DueOn:dd/MM/yyyy}"),
+            PushMessage.Target("health", reminder.PetId, $"reminder-{reminder.SourceId:N}-{reminder.Kind}-{reminder.DueOn:yyyyMMdd}"));
 
         var sent = 0;
         foreach (var token in tokens)
