@@ -41,6 +41,26 @@ public sealed class VeterinaryPersistenceIntegrationTests
     }
 
     [RequiresEnvironmentFact(Uri, Database)]
+    public async Task A_consultation_charge_round_trips_with_server_totals_and_a_consultation_without_charge_stays_without_one()
+    {
+        await using var context = await MongoTestContext.Create();
+        var consultations = new MongoConsultationRepository(context.Database, context.Names);
+        var owner = Guid.NewGuid();
+        var business = RecordProvenance.ByBusiness(Guid.NewGuid(), "Vet Sol");
+        var charge = new ChargeDetails([new ChargeLineDetails("Consulta", "Service", 1000, 2), new ChargeLineDetails("Vacuna", "Vaccine", 550, 1)], 1600, "Transfer");
+        var charged = Consultation.Create(Guid.NewGuid(), owner, business, new ConsultationDetails("Vómito", "Gastritis", null, null, charge), Today, Now);
+        var free = Consultation.Create(Guid.NewGuid(), owner, business, new ConsultationDetails("Revisión", "Sano", null, null), Today, Now);
+        await consultations.Add(charged, CancellationToken.None);
+        await consultations.Add(free, CancellationToken.None);
+
+        var stored = (await consultations.FindOwned(charged.Id, owner, CancellationToken.None))!.Charge!;
+        Assert.Equal((2550L, 408L, 2958L, PaymentMethod.Transfer), (stored.SubtotalCents, stored.TaxCents, stored.TotalCents, stored.PaymentMethod));
+        Assert.Equal(["Consulta", "Vacuna"], stored.Lines.Select(l => l.Concept));
+        Assert.Equal(ChargeKind.Vaccine, stored.Lines[1].Kind);
+        Assert.Null((await consultations.FindOwned(free.Id, owner, CancellationToken.None))!.Charge);
+    }
+
+    [RequiresEnvironmentFact(Uri, Database)]
     public async Task Followups_are_unique_per_consultation_and_conversations_unique_per_followup()
     {
         await using var context = await MongoTestContext.Create();

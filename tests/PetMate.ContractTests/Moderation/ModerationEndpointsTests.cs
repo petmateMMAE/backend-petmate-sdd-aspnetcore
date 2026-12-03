@@ -56,6 +56,40 @@ public sealed class ModerationEndpointsTests
     }
 
     [Trait("Endpoint", "moderation-check-text")]
+    [Theory]
+    [InlineData("eres un pendejo", false)]
+    [InlineData("PU7O el que lo lea", false)]
+    [InlineData("qué chingaderaaa", false)]
+    [InlineData("hijo de puta", false)]
+    [InlineData("mi perra se llama Luna y es muy cariñosa", true)]
+    [InlineData("hay una disputa por la computadora", true)]
+    public async Task Check_rejects_profanity_without_calling_the_provider_and_keeps_pet_words(string text, bool approved)
+    {
+        using var factory = new AuthFlowFactory();
+        var client = await Login(factory);
+
+        using var response = await Post(client, $"{{\"text\":{JsonSerializer.Serialize(text)}}}");
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(approved, document.RootElement.GetProperty("data").GetProperty("approved").GetBoolean());
+        Assert.Equal(approved ? 1 : 0, factory.Moderator.Calls.Count);
+    }
+
+    [Trait("Endpoint", "moderation-check-text")]
+    [Fact]
+    public async Task Profanity_is_rejected_even_when_the_provider_is_down()
+    {
+        using var factory = new AuthFlowFactory();
+        var client = await Login(factory);
+        factory.Moderator.Fail = true;
+
+        using var response = await Post(client, "{\"text\":\"qué pendejo\"}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Trait("Endpoint", "moderation-check-text")]
     [Fact]
     public async Task Invalid_bodies_return_400_without_calling_the_moderator()
     {
