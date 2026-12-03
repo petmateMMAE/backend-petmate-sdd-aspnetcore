@@ -27,7 +27,9 @@ public static class PhotoResponses
             null),
         ImageRejection.UnsupportedType => ApiResponseFactory.Create<object?>(
             StatusCodes.Status400BadRequest,
-            $"El archivo debe ser una imagen {string.Join(", ", ImageRules.AllowedContentTypes)}.",
+            container == ImageContainer.ModerationCheck
+                ? "El archivo debe ser una imagen JPEG, PNG, WebP, GIF, BMP o TIFF."
+                : $"El archivo debe ser una imagen {string.Join(", ", ImageRules.AllowedContentTypes)}.",
             null),
         _ => ApiResponseFactory.Create<object?>(
             StatusCodes.Status400BadRequest,

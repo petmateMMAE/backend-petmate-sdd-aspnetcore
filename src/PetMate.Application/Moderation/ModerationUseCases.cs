@@ -88,6 +88,11 @@ public sealed class CheckTextHandler(IContentModerator moderator) : IRequestHand
     public async Task<ModerationStatus> Handle(CheckTextCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (ProfanityFilter.Contains(request.Text))
+        {
+            return ModerationStatus.Rejected;
+        }
+
         try
         {
             return await moderator.IsTextAcceptable(request.Text!, cancellationToken).ConfigureAwait(false)

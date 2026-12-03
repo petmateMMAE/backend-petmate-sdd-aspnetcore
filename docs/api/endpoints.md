@@ -230,7 +230,7 @@ Consentimiento para enviar los datos de las mascotas propias al proveedor de IA.
 
 #### POST `/api/v1/moderation/check-text`
 
-Revisa un texto antes de publicarlo (Azure AI Content Safety). Cuerpo `{ "text" }` obligatorio de hasta 2000 caracteres; miembros desconocidos devuelven 400. `data`: `approved` (bool); no se devuelven categorías, puntajes ni proveedor. Rechaza si alguna categoría llega a severidad media. No guarda el texto. Respuesta con `Cache-Control: no-store`. Aplica `USERS_RATE_LIMIT_PER_MINUTE`. Códigos: 200, 400, 401, 503 (moderación apagada o sin respuesta: la app debe fallar cerrado).
+Revisa un texto antes de publicarlo (Azure AI Content Safety). Cuerpo `{ "text" }` obligatorio de hasta 2000 caracteres; miembros desconocidos devuelven 400. `data`: `approved` (bool); no se devuelven categorías, puntajes ni proveedor. Rechaza si alguna categoría llega a severidad media **o si contiene una grosería** de la lista propia en español (`ProfanityFilter`: palabras completas, sin acentos, cifras parecidas a letras y letras repetidas; «perra» y «perro» no cuentan), incluso con el proveedor caído. No guarda el texto. Respuesta con `Cache-Control: no-store`. Aplica `USERS_RATE_LIMIT_PER_MINUTE`. Códigos: 200, 400, 401, 503 (moderación apagada o sin respuesta: la app debe fallar cerrado).
 
 #### POST `/api/v1/moderation/check-image`
 
