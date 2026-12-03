@@ -141,6 +141,23 @@ resource "azurerm_network_security_rule" "salida_azure_cloud" {
   network_security_group_name = azurerm_network_security_group.aca.name
 }
 
+# Correo de recuperación (Azure Communication Services). Su endpoint responde desde
+# AzureFrontDoor.Frontend, que NO está dentro de AzureCloud: sin esta regla la API se queda
+# esperando y el correo no sale (TaskCanceledException a los 8 s, 03/12/2026).
+resource "azurerm_network_security_rule" "salida_correo_acs" {
+  name                        = "permitir-correo-acs"
+  priority                    = 125
+  direction                   = "Outbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "443"
+  source_address_prefix       = local.aca_subnet_cidr
+  destination_address_prefix  = "AzureFrontDoor.Frontend"
+  resource_group_name         = data.azurerm_resource_group.app.name
+  network_security_group_name = azurerm_network_security_group.aca.name
+}
+
 # Tráfico entre réplicas dentro de la subred (la API con Redis).
 resource "azurerm_network_security_rule" "salida_interna" {
   name                        = "permitir-trafico-a-la-subred"
