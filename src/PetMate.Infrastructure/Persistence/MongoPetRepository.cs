@@ -80,6 +80,7 @@ public sealed class MongoPetRepository : IPetRepository
             .Set(item => item.BirthDate, document.BirthDate)
             .Set(item => item.Sex, document.Sex)
             .Set(item => item.PhotoUrl, document.PhotoUrl)
+            .Set(item => item.PhotoObjectKey, document.PhotoObjectKey)
             .Set(item => item.UpdatedAtUtc, document.UpdatedAtUtc);
 
         var result = await Execute(() => pets.UpdateOneAsync(Owned(pet.Id, pet.OwnerId), update, cancellationToken: cancellationToken))
