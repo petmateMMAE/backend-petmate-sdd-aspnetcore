@@ -34,13 +34,19 @@ public sealed class DisabledContentModerator : IContentModerator
 }
 
 /// <summary>
-/// Azure AI Content Safety (<c>text:analyze</c> e <c>image:analyze</c>). Rechaza si alguna categoría llega a severidad media (4 en la escala de 4 niveles).
+/// Azure AI Content Safety (<c>text:analyze</c> e <c>image:analyze</c>). Rechaza desde severidad baja (2) en Hate y Sexual,
+/// y desde media (4) en Violence y SelfHarm (escala de 4 niveles: 0, 2, 4, 6).
 /// Registra solo el código de estado: nunca el texto, el cuerpo de la respuesta ni la clave.
 /// </summary>
 public sealed partial class AzureContentSafetyModerator(HttpClient client, ModerationOptions options, ILogger<AzureContentSafetyModerator> logger) : IContentModerator
 {
-    // shortcut: umbral fijo (Q-02 sin definir); subir o bajar al decidir las categorías con el equipo.
+    // Un insulto simple ("idiota", "hijo de...") sale como Hate 2: con umbral 4 pasaba. Violence y SelfHarm se quedan en 4
+    // porque el vocabulario veterinario ("castración, sangró", "sedar", "eutanasia") los activa en 2 sin ser ofensivo.
     private const int RejectFromSeverity = 4;
+    private const int RejectFromSeverityStrict = 2;
+
+    private static int ThresholdFor(string category)
+        => category is "Hate" or "Sexual" ? RejectFromSeverityStrict : RejectFromSeverity;
 
     public Task<bool> IsTextAcceptable(string text, CancellationToken cancellationToken)
     {
@@ -69,8 +75,8 @@ public sealed partial class AzureContentSafetyModerator(HttpClient client, Moder
             if (response.IsSuccessStatusCode)
             {
                 using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
-                var severities = document.RootElement.GetProperty("categoriesAnalysis").EnumerateArray().Select(c => c.GetProperty("severity").GetInt32());
-                return severities.All(s => s < RejectFromSeverity);
+                return document.RootElement.GetProperty("categoriesAnalysis").EnumerateArray()
+                    .All(c => c.GetProperty("severity").GetInt32() < ThresholdFor(c.GetProperty("category").GetString() ?? string.Empty));
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
