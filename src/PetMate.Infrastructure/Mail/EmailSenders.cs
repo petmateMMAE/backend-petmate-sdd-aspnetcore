@@ -50,6 +50,12 @@ public sealed partial class DisabledEmailSender(ILogger<DisabledEmailSender> log
         return Task.FromResult(false);
     }
 
+    public Task<bool> SendVerification(string toEmail, string code, CancellationToken cancellationToken)
+    {
+        LogDisabled(logger);
+        return Task.FromResult(false);
+    }
+
     [LoggerMessage(EventId = 2101, Level = LogLevel.Warning, Message = "Correo no enviado: el proveedor de correo no está configurado.")]
     private static partial void LogDisabled(ILogger logger);
 }
@@ -72,6 +78,17 @@ public sealed partial class ResendEmailSender(HttpClient client, EmailOptions op
             [toEmail],
             "Restablece tu contraseña de PetMate",
             $"<p>Recibimos una solicitud para restablecer tu contraseña de PetMate.</p><p><a href=\"{System.Net.WebUtility.HtmlEncode(link.AbsoluteUri)}\">Crear una contraseña nueva</a></p><p>El enlace vence en 1 hora y solo se puede usar una vez. Si no lo pediste, ignora este correo.</p>"), cancellationToken);
+    }
+
+    public Task<bool> SendVerification(string toEmail, string code, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(toEmail);
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        return Send(new ResendMessage(
+            options.From,
+            [toEmail],
+            "Verifica tu correo de PetMate",
+            $"<p>Tu código para verificar tu correo en PetMate es:</p><p><code>{System.Net.WebUtility.HtmlEncode(code)}</code></p><p>Vence en 1 hora. Si no lo pediste, ignora este correo.</p>"), cancellationToken);
     }
 
     public Task<bool> SendAccountDeletion(string toEmail, string deletionToken, CancellationToken cancellationToken)

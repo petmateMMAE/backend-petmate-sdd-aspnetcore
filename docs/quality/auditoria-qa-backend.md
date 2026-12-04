@@ -3,6 +3,8 @@
 > Respuestas al documento **Prompts de evaluación v2 (18/nov/2026)**, sección 1 (Backend).
 > Medido el 2026-11-26 contra `main` (`bd40ae4`) y contra el entorno de producción.
 > Cada dato proviene del repositorio o de una corrida de CI verificable, no de estimación.
+>
+> **Actualización 03/12/2026 (rama `feature/verificacion-correo`, pm-178):** 181 especificaciones; 82 operaciones en `openapi/openapi.json` (las dos nuevas son `POST users/me/resend-verification` y `POST users/me/verify-email`, con spec y prueba de contrato); correo por Azure Communication Services; métodos de prueba en el repositorio: unitarias 247, seguridad 151, contrato 336, integración 10 (los totales por corrida de CI de la sección 4 cuentan casos de `Theory` y no coinciden con estos). Los demás datos siguen vigentes salvo que se indique.
 
 **Corrida de CI de referencia:** [`44659661590`](https://github.com/petmateMMAE/backend-petmate-sdd-aspnetcore/actions/runs/44659661590) (exitosa, 89 jobs).
 
@@ -14,7 +16,7 @@
 |---|---|
 | Nombre de la nube | **Microsoft Azure**, región Chile Central (`rg-petmate-prod`) |
 | ¿Se despliega en la nube? | **Sí.** Azure Container Apps, revisión `Single`, despliegue automático con cada push a `main` |
-| Servicios externos fuera de la nube principal | **Sí, tres:**<br>• **MongoDB Atlas** — base de datos (clúster compartido `petmate.nwhianv.mongodb.net`)<br>• **Firebase Cloud Messaging** — notificaciones push<br>• **Resend** — correo transaccional (verificación, recuperación de contraseña) |
+| Servicios externos fuera de la nube principal | **Sí, tres:**<br>• **MongoDB Atlas** — base de datos (clúster compartido `petmate.nwhianv.mongodb.net`)<br>• **Firebase Cloud Messaging** — notificaciones push<br>• **Azure Communication Services (Email)** — correo transaccional (verificación y recuperación de contraseña); sigue siendo Azure, pero es un servicio aparte de la API |
 | Instancias de despliegue | **2 réplicas fijas** (`minReplicas = 2`, `maxReplicas = 2`). El mínimo de 2 es deliberado: con una sola instancia no hay balanceo real ni tolerancia a fallo |
 | ¿Load Balancer? | **Sí.** Ingress de Container Apps. Verificado en vivo: 40 peticiones etiquetadas se repartieron **20/20** entre las dos réplicas (`pm-076#CA-02`) |
 | ¿IaC? | **Sí, Terraform** (`infra/azure/`), providers `azurerm`, `tls`, `random`. Estado remoto en `stpetmatetf7m3d91ki`. Protecciones `prevent_destroy` sobre la cuenta de imágenes |

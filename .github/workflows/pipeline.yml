@@ -297,6 +297,8 @@ jobs:
           - users-me-get
           - users-me-update
           - users-me-delete
+          - users-me-resend-verification
+          - users-me-verify-email
           - account-deletion-request
           - account-deletion-confirm
           - devices-register

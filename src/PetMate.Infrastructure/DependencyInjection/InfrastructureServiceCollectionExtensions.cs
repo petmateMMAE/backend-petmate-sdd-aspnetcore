@@ -67,6 +67,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<PetMate.Application.Followups.IConversationRepository, MongoConversationRepository>();
         services.AddSingleton<PetMate.Application.Followups.IMessageRepository, MongoMessageRepository>();
         services.AddSingleton<PetMate.Application.Devices.IDeviceRepository, MongoDeviceRepository>();
+        services.AddSingleton<IEmailVerificationRepository, MongoEmailVerificationRepository>();
         services.AddSingleton<PetMate.Application.Accounts.IAccountDeletionTokenRepository, MongoAccountDeletionTokenRepository>();
         services.AddSingleton<PetMate.Application.Reminders.IReminderRepository, MongoReminderRepository>();
         services.AddSingleton<PetMate.Application.Notifications.INotificationSettingsRepository, MongoNotificationSettingsRepository>();

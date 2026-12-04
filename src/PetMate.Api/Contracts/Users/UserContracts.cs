@@ -15,6 +15,13 @@ public sealed record DeleteAccountRequest(string? Password)
     public override string ToString() => nameof(DeleteAccountRequest);
 }
 
+/// <summary>Código de 6 dígitos de la verificación de correo (pm-178). <c>ToString</c> no lo imprime.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record VerifyEmailRequest(string? Code)
+{
+    public override string ToString() => nameof(VerifyEmailRequest);
+}
+
 /// <summary>Perfil del usuario autenticado. Nunca incluye el hash de la contraseña ni tokens.</summary>
 public sealed record UserProfileResponse(Guid Id, string Email, string Role, string? DisplayName, DateTime CreatedAt, string? Phone = null)
 {
