@@ -23,6 +23,7 @@ public sealed class RequestBodyLimitMiddleware(RequestDelegate next)
     public const long MaxModerationBodyBytes = (4 * 1024 * 1024) + (64 * 1024);
 
     private const string UploadPhotoSegment = "/upload-photo";
+    private const string SendPhotoSegment = "/send-photo";
     private const string CheckImageSegment = "/moderation/check-image";
 
     public async Task InvokeAsync(HttpContext context)
@@ -55,5 +56,7 @@ public sealed class RequestBodyLimitMiddleware(RequestDelegate next)
         => path.HasValue && path.Value.Contains(CheckImageSegment, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsImageUpload(PathString path)
-        => path.HasValue && path.Value.Contains(UploadPhotoSegment, StringComparison.OrdinalIgnoreCase);
+        => path.HasValue
+           && (path.Value.Contains(UploadPhotoSegment, StringComparison.OrdinalIgnoreCase)
+               || path.Value.Contains(SendPhotoSegment, StringComparison.OrdinalIgnoreCase));
 }
