@@ -27,10 +27,12 @@ public sealed class AzureContentSafetyModeratorTests
 
     [Theory]
     [InlineData(0, 2, true)]
-    [InlineData(2, 2, true)]
     [InlineData(0, 4, false)]
     [InlineData(6, 0, false)]
-    public async Task Rejects_from_medium_severity_in_any_category(int hate, int violence, bool accepted)
+    [InlineData(2, 0, false)]
+    [InlineData(2, 2, false)]
+    [InlineData(0, 0, true)]
+    public async Task Rejects_from_low_severity_in_hate_and_from_medium_in_violence(int hate, int violence, bool accepted)
     {
         var provider = new Provider(HttpStatusCode.OK, $$"""{"categoriesAnalysis":[{"category":"Hate","severity":{{hate}}},{"category":"Violence","severity":{{violence}}}]}""");
 
