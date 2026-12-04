@@ -65,7 +65,7 @@ public sealed partial class FcmPushSender(HttpClient client, FcmOptions options,
 {
     private const string TokenEndpoint = "https://oauth2.googleapis.com/token";
     private const string Scope = "https://www.googleapis.com/auth/firebase.messaging";
-    private static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(15);
 
     private readonly SemaphoreSlim tokenGate = new(1, 1);
     private string? accessToken;
