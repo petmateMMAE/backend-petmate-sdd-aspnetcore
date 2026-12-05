@@ -91,7 +91,7 @@ public sealed partial class FcmPushSender(HttpClient client, FcmOptions options,
             var url = $"https://fcm.googleapis.com/v1/projects/{Uri.EscapeDataString(options.ProjectId)}/messages:send";
             using var request = new HttpRequestMessage(HttpMethod.Post, url)
             {
-                Content = JsonContent.Create(new FcmEnvelope(new FcmMessage(deviceToken, new FcmNotification(message.Title, message.Body), message.Data))),
+                Content = JsonContent.Create(new FcmEnvelope(new FcmMessage(deviceToken, new FcmNotification(message.Title, message.Body), message.Data, new FcmAndroid("high", new FcmAndroidNotification("petmate_alerts", "high"))))),
             };
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
             using var response = await client.SendAsync(request, timeout.Token).ConfigureAwait(false);
@@ -205,7 +205,17 @@ public sealed partial class FcmPushSender(HttpClient client, FcmOptions options,
     private sealed record FcmMessage(
         [property: JsonPropertyName("token")] string Token,
         [property: JsonPropertyName("notification")] FcmNotification Notification,
-        [property: JsonPropertyName("data"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Data);
+        [property: JsonPropertyName("data"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Data,
+        [property: JsonPropertyName("android")] FcmAndroid Android);
+
+    // Prioridad alta y canal de la app: sin esto Android muestra el aviso en un canal silencioso, sin heads-up.
+    private sealed record FcmAndroid(
+        [property: JsonPropertyName("priority")] string Priority,
+        [property: JsonPropertyName("notification")] FcmAndroidNotification Notification);
+
+    private sealed record FcmAndroidNotification(
+        [property: JsonPropertyName("channel_id")] string ChannelId,
+        [property: JsonPropertyName("notification_priority")] string NotificationPriority);
 
     private sealed record FcmNotification(
         [property: JsonPropertyName("title")] string Title,
